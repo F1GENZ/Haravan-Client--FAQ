@@ -41,3 +41,20 @@ export function useAiSuggest() {
     onSettled: () => queryClient.invalidateQueries({ queryKey: AI_QUOTA_QUERY_KEY }),
   });
 }
+
+export async function fetchAiAnswerStats() {
+  const response = await httpClient.get("/api/ai/answer-stats");
+  const data = toResult(response).data ?? {};
+  return Array.isArray(data.rows) ? data.rows : [];
+}
+
+export function useAiAnswerStats() {
+  return useQuery({
+    queryKey: ["ai-answer-stats"],
+    queryFn: fetchAiAnswerStats,
+    enabled: hasCredentials(),
+    retry: false,
+    refetchOnWindowFocus: false,
+    staleTime: 5 * 60 * 1000,
+  });
+}

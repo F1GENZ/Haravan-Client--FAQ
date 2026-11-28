@@ -8,6 +8,7 @@ const Guide = lazy(() => import("../pages/guide/index"));
 const Storefront = lazy(() => import("../pages/storefront/index"));
 const Questions = lazy(() => import("../pages/questions/index"));
 const Contact = lazy(() => import("../pages/contact/index"));
+const AiStats = lazy(() => import("../pages/ai-stats/index"));
 
 export const routes = [
   {
@@ -57,6 +58,12 @@ export const routes = [
     layout: true,
     isPrivate: false,
     page: <Guide />,
+  },
+  {
+    path: "/ai-stats",
+    layout: true,
+    isPrivate: false,
+    page: <AiStats />,
   },
   {
     path: "/contact",

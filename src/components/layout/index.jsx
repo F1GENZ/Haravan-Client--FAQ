@@ -1,7 +1,8 @@
-import { Suspense, useEffect, useMemo, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { Alert, Badge, Button, Flex, Layout, Menu, Spin, Tag, Typography } from 'antd';
 import {
   AppstoreOutlined,
+  BarChartOutlined,
   BookOutlined,
   CalendarOutlined,
   CloseOutlined,
@@ -54,6 +55,7 @@ const MENU_ITEMS = [
       </Flex>
     ),
   },
+  { key: '/ai-stats', icon: <BarChartOutlined />, label: 'Hiệu quả AI' },
   { key: '/storefront', icon: <GlobalOutlined />, label: 'Hiển thị trên website' },
   { key: '/guide', icon: <BookOutlined />, label: 'Hướng dẫn' },
   { key: '/introduction', icon: <InfoCircleOutlined />, label: 'Giới thiệu' },
