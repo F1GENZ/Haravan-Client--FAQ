@@ -20,6 +20,27 @@ export async function fetchQuestionCount() {
   return Number(toResult(response).data?.pending) || 0;
 }
 
+export async function fetchQuestionAlertStatus() {
+  const response = await httpClient.get("/api/questions/alert-status");
+  const data = toResult(response).data ?? {};
+  return {
+    enabled: Boolean(data.enabled),
+    email: typeof data.email === "string" ? data.email : "",
+    valid: Boolean(data.valid),
+  };
+}
+
+export function useQuestionAlertStatus() {
+  return useQuery({
+    queryKey: ["question-alert-status"],
+    queryFn: fetchQuestionAlertStatus,
+    enabled: hasCredentials(),
+    retry: false,
+    refetchOnWindowFocus: false,
+    staleTime: 10 * 60 * 1000,
+  });
+}
+
 export async function publishQuestion(values) {
   const response = await httpClient.post("/api/questions/publish", values);
   return toResult(response).data;

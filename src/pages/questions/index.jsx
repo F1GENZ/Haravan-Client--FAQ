@@ -19,7 +19,7 @@ import {
   MinusCircleOutlined,
   QuestionOutlined,
 } from '@ant-design/icons';
-import { useDismissQuestion, useQuestions } from '../../common/QuestionServices';
+import { useDismissQuestion, useQuestionAlertStatus, useQuestions } from '../../common/QuestionServices';
 import { useCanWrite } from '../../common/TrialService';
 import { hasCredentials } from '../../lib/session';
 import { TRIAL_EXPIRED_MESSAGE } from '../../lib/messages';
@@ -55,6 +55,7 @@ const QuestionsPage = () => {
   const canWrite = useCanWrite();
   const { data, isLoading, error } = useQuestions(state);
   const dismissMutation = useDismissQuestion();
+  const alertStatus = useQuestionAlertStatus();
 
   if (!hasCredentials()) return <LoginRequired />;
 
@@ -112,6 +113,31 @@ const QuestionsPage = () => {
         subtitle='Khách đặt câu hỏi ngay trên website. Trả lời một câu hỏi sẽ đăng nó lên FAQ của trang tương ứng.'
         crumbs={['Câu hỏi từ khách']}
       />
+
+      {alertStatus.data?.enabled ? (
+        alertStatus.data.valid ? (
+          <Alert
+            type='info'
+            showIcon
+            closable
+            style={{ marginBottom: 16 }}
+            message={
+              <span>
+                Thông báo email đang bật: thư nhắc gửi tới <Text strong>{alertStatus.data.email}</Text> khi khách đặt câu hỏi,
+                tối đa 1 thư mỗi 30 phút. Không thấy thư? Kiểm tra thư mục Spam.
+              </span>
+            }
+          />
+        ) : (
+          <Alert
+            type='warning'
+            showIcon
+            closable
+            style={{ marginBottom: 16 }}
+            message='Shop chưa có email liên hệ nên không nhận được thư nhắc khi khách đặt câu hỏi. Vào Haravan: Cấu hình cửa hàng → Thông tin chung để thêm email liên hệ.'
+          />
+        )
+      ) : null}
 
       {!canWrite ? (
         <Alert type='warning' showIcon message={TRIAL_EXPIRED_MESSAGE} style={{ marginBottom: 16 }} />
