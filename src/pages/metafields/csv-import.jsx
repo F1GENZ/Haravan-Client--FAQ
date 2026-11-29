@@ -56,37 +56,50 @@ const CsvImportModal = ({ open, onClose, type, objectid, entries, canWrite }) =>
   const handleImport = async () => {
     if (!canWrite || running || validRows.length === 0) return;
 
-    const positions = bulkCreatePositions(entries, validRows.length);
+    // Only rows without an explicit position consume auto-position slots; rows past the API cap
+    // are rejected upfront with one failure line each instead of one rejected request per row.
+    const positions = bulkCreatePositions(entries, validRows.filter((row) => row.value.position == null).length);
     const collectedFailures = invalidRows.map((row) => ({
       line: row.line,
       message: row.error,
     }));
 
     setRunning(true);
-    // Rows past the API position cap are rejected upfront: one line in the failures list instead of
-    // one rejected request per row.
-    validRows.slice(positions.length).forEach((row) => {
-      collectedFailures.push({
-        line: row.line,
-        message: `Bỏ qua: vượt quá giới hạn ${MAX_FAQ_POSITION} vị trí hiển thị.`,
+    const importableRows = [];
+    const skipped = new Set();
+    {
+      let autoIndex = 0;
+      validRows.forEach((row) => {
+        if (row.value.position != null) {
+          importableRows.push({ row, position: row.value.position });
+          return;
+        }
+        if (autoIndex < positions.length) {
+          importableRows.push({ row, position: positions[autoIndex] });
+          autoIndex += 1;
+        } else {
+          skipped.add(row);
+          collectedFailures.push({
+            line: row.line,
+            message: `Bỏ qua: vượt quá giới hạn ${MAX_FAQ_POSITION} vị trí hiển thị.`,
+          });
+        }
       });
-    });
+    }
     setFinished(false);
     setFailures([]);
-    setProgress({ processed: 0, total: validRows.length });
+    setProgress({ processed: skipped.size, total: validRows.length });
 
-    let processed = 0;
+    let processed = skipped.size;
     let created = 0;
 
-    const importableRows = validRows.slice(0, positions.length);
-    for (let index = 0; index < importableRows.length; index += 1) {
-      const row = importableRows[index];
+    for (const { row, position } of importableRows) {
       const payload = buildFaqPayload({
         type,
         objectid,
         key: createFaqKey(),
         ...row.value,
-        position: row.value.position ?? positions[index],
+        position,
       });
 
       try {

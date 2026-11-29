@@ -149,7 +149,7 @@ const AiSuggestModal = ({ open, onClose, type, objectid, entries, canWrite, retu
     setSaving(true);
     setSaveFailures([]);
     setSavedCount(0);
-    setProgress({ processed: 0, total: items.length });
+    setProgress({ processed: items.length - importableItems.length, total: items.length });
 
     // Drafts past the API position cap are rejected upfront instead of one rejected request each.
     items.slice(positions.length).forEach((draft) => {
@@ -158,7 +158,7 @@ const AiSuggestModal = ({ open, onClose, type, objectid, entries, canWrite, retu
         message: `Bỏ qua: vượt quá giới hạn ${MAX_FAQ_POSITION} vị trí hiển thị.`,
       });
     });
-    let processed = 0;
+    let processed = items.length - importableItems.length;
 
     for (let index = 0; index < importableItems.length; index += 1) {
       const draft = importableItems[index];
