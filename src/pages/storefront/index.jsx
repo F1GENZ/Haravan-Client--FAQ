@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Alert,
   Button,
@@ -10,6 +10,7 @@ import {
   Grid,
   Input,
   Popconfirm,
+  Select,
   Space,
   Spin,
   Table,
@@ -28,6 +29,7 @@ import {
 import {
   useInsertTemplates,
   useInstallSnippet,
+  useThemeList,
   useRemoveTemplates,
   useRestoreTemplate,
   useSnippetStatus,
@@ -80,14 +82,34 @@ const TEMPLATE_ROW_STYLE = {
 };
 
 const Storefront = () => {
-  const { data, isLoading, isError, error } = useSnippetStatus();
+  // undefined targets the published theme; a numeric id installs into any copy for preview testing.
+  const [themeId, setThemeId] = useState(undefined);
+  const themesQuery = useThemeList();
+  const { data, isLoading, isError, error } = useSnippetStatus(themeId);
   const installSnippet = useInstallSnippet();
-  const templatesQuery = useThemeTemplates();
+  const templatesQuery = useThemeTemplates(themeId);
   const insertTemplates = useInsertTemplates();
   const removeTemplates = useRemoveTemplates();
   const restoreTemplate = useRestoreTemplate();
   const canWrite = useCanWrite();
   const screens = Grid.useBreakpoint();
+
+  useEffect(() => {
+    if (themeId !== undefined) return;
+    const main = themesQuery.data?.themes?.find((item) => item.role === 'main');
+    if (main) setThemeId(main.id);
+  }, [themeId, themesQuery.data]);
+
+  const themeOptions = (themesQuery.data?.themes ?? []).map((item) => ({
+    value: item.id,
+    label: `${item.name || 'Không tên'}${item.role === 'main' ? ' (đang xuất bản)' : ''}`,
+  }));
+
+  const handleThemeChange = (value) => {
+    setThemeId(value);
+    setSelectedRowKeys(null);
+    setFeedback(null);
+  };
 
   // null means untouched, so the base templates stay selected until the merchant chooses.
   const [selectedRowKeys, setSelectedRowKeys] = useState(null);
@@ -130,7 +152,7 @@ const Storefront = () => {
       return;
     }
     insertTemplates.mutate(
-      { keys: selectedKeys, title: titleCheck.value || undefined },
+      { keys: selectedKeys, title: titleCheck.value || undefined, themeId },
       {
         onSuccess: (result) => {
           const described = describeInsertResults(result?.results);
@@ -144,7 +166,7 @@ const Storefront = () => {
 
   const handleRemove = (key) => {
     removeTemplates.mutate(
-      { keys: [key] },
+      { keys: [key], themeId },
       {
         onSuccess: (result) => {
           const described = describeRemoveResults(result?.results);
@@ -158,7 +180,7 @@ const Storefront = () => {
 
   const handleRestore = (key) => {
     restoreTemplate.mutate(
-      { key },
+      { key, themeId },
       {
         onSuccess: () => {
           message.success('Đã khôi phục bản gốc của template.');
@@ -319,7 +341,7 @@ const Storefront = () => {
   const header = (
     <PageHeader
       title='Hiển thị trên website'
-      subtitle='Cài snippet F1GENZ FAQ vào theme đang xuất bản, sau đó chèn tự động vào template hoặc dán thủ công dòng include.'
+      subtitle='Chọn theme, cài snippet F1GENZ FAQ rồi chèn tự động vào template — hoặc dán thủ công dòng include.'
       crumbs={['Hiển thị trên website']}
     />
   );
@@ -351,6 +373,29 @@ const Storefront = () => {
     <>
       {header}
       <Space direction='vertical' size={16} className='w-full'>
+        <Card size='small'>
+          <Flex align='center' gap={12} wrap='wrap'>
+            <Text strong>Theme:</Text>
+            <Select
+              style={{ minWidth: 280, flex: '0 1 420px' }}
+              placeholder='Đang tải danh sách theme…'
+              loading={themesQuery.isLoading}
+              value={themeId}
+              options={themeOptions}
+              onChange={handleThemeChange}
+              showSearch
+              optionFilterProp='label'
+            />
+            {themeId !== undefined && themesQuery.data?.themes?.find((item) => item.id === themeId)?.role !== 'main' ? (
+              <Alert
+                type='warning'
+                showIcon
+                style={{ padding: '4px 12px' }}
+                message='Theme này chưa xuất bản — phù hợp để test trước khi áp dụng cho theme chính.'
+              />
+            ) : null}
+          </Flex>
+        </Card>
         <Card title={cardTitle(<GlobalOutlined style={{ color: '#1677ff' }} />, 'Trạng thái snippet')}>
           {isLoading ? (
             <Spin />
@@ -376,7 +421,7 @@ const Storefront = () => {
               </Flex>
 
               <Descriptions column={1} size='small'>
-                <Descriptions.Item label='Theme đang xuất bản'>
+                <Descriptions.Item label='Theme đang chọn'>
                   {themeDisplayName(data?.theme_name) || 'Chưa xác định'}
                 </Descriptions.Item>
                 <Descriptions.Item label='Phiên bản snippet'>
@@ -393,7 +438,7 @@ const Storefront = () => {
                   icon={<CloudUploadOutlined />}
                   loading={installSnippet.isPending}
                   disabled={!canWrite}
-                  onClick={() => installSnippet.mutate()}
+                  onClick={() => installSnippet.mutate({ themeId })}
                 >
                   {snippetView.actionLabel}
                 </Button>
@@ -418,8 +463,8 @@ const Storefront = () => {
         >
           <Flex vertical gap={16}>
             <Paragraph style={{ margin: 0 }}>
-              Ứng dụng ghi khối FAQ vào cuối template bạn chọn trong theme đang xuất
-              bản. Snippet cũng được cài hoặc cập nhật trước khi chèn nếu còn thiếu.
+              Ứng dụng ghi khối FAQ vào cuối template bạn chọn trong theme đang chọn.
+              Snippet cũng được cài hoặc cập nhật trước khi chèn nếu còn thiếu.
             </Paragraph>
 
             <Flex align='center' gap={8} wrap='wrap'>

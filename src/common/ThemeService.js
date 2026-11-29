@@ -25,11 +25,11 @@ function useThemeWriteErrorHandler(fallback) {
   };
 }
 
-export function useSnippetStatus() {
+export function useSnippetStatus(themeId) {
   return useQuery({
-    queryKey: SNIPPET_QUERY_KEY,
+    queryKey: [...SNIPPET_QUERY_KEY, themeId ?? null],
     queryFn: async () => {
-      const response = await httpClient.get("/api/theme/snippet");
+      const response = await httpClient.get("/api/theme/snippet" + (themeId ? `?theme_id=${themeId}` : ""));
       return toResult(response).data;
     },
     enabled: hasCredentials(),
@@ -41,17 +41,11 @@ export function useSnippetStatus() {
 export function useInstallSnippet() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async () => {
-      const response = await httpClient.post("/api/theme/snippet");
+    mutationFn: async ({ themeId } = {}) => {
+      const response = await httpClient.post("/api/theme/snippet", themeId ? { theme_id: themeId } : {});
       return toResult(response).data;
     },
-    onSuccess: (data) => {
-      if (data) {
-        queryClient.setQueryData(SNIPPET_QUERY_KEY, (old) => ({
-          ...(old ?? {}),
-          ...data,
-        }));
-      }
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: SNIPPET_QUERY_KEY });
       message.success("Đã cài snippet vào theme đang xuất bản.");
     },
@@ -65,11 +59,11 @@ export function useInstallSnippet() {
   });
 }
 
-export function useThemeTemplates() {
+export function useThemeTemplates(themeId) {
   return useQuery({
-    queryKey: TEMPLATES_QUERY_KEY,
+    queryKey: [...TEMPLATES_QUERY_KEY, themeId ?? null],
     queryFn: async () => {
-      const response = await httpClient.get("/api/theme/templates");
+      const response = await httpClient.get("/api/theme/templates" + (themeId ? `?theme_id=${themeId}` : ""));
       return toResult(response).data;
     },
     enabled: hasCredentials(),
@@ -82,10 +76,11 @@ export function useInsertTemplates() {
   const queryClient = useQueryClient();
   const handleError = useThemeWriteErrorHandler("Không chèn được FAQ vào template.");
   return useMutation({
-    mutationFn: async ({ keys, title }) => {
+    mutationFn: async ({ keys, title, themeId }) => {
       const response = await httpClient.post("/api/theme/templates/insert", {
         keys,
         ...(title ? { title } : {}),
+        ...(themeId ? { theme_id: themeId } : {}),
       });
       return toResult(response).data;
     },
@@ -98,8 +93,8 @@ export function useRemoveTemplates() {
   const queryClient = useQueryClient();
   const handleError = useThemeWriteErrorHandler("Không gỡ được FAQ khỏi template.");
   return useMutation({
-    mutationFn: async ({ keys }) => {
-      const response = await httpClient.post("/api/theme/templates/remove", { keys });
+    mutationFn: async ({ keys, themeId }) => {
+      const response = await httpClient.post("/api/theme/templates/remove", { keys, ...(themeId ? { theme_id: themeId } : {}) });
       return toResult(response).data;
     },
     onSuccess: () => invalidateThemeWriteQueries(queryClient),
@@ -111,11 +106,24 @@ export function useRestoreTemplate() {
   const queryClient = useQueryClient();
   const handleError = useThemeWriteErrorHandler("Không khôi phục được template.");
   return useMutation({
-    mutationFn: async ({ key }) => {
-      const response = await httpClient.post("/api/theme/templates/restore", { key });
+    mutationFn: async ({ key, themeId }) => {
+      const response = await httpClient.post("/api/theme/templates/restore", { key, ...(themeId ? { theme_id: themeId } : {}) });
       return toResult(response).data;
     },
     onSuccess: () => invalidateThemeWriteQueries(queryClient),
     onError: handleError,
+  });
+}
+
+export function useThemeList() {
+  return useQuery({
+    queryKey: ["theme-list"],
+    queryFn: async () => {
+      const response = await httpClient.get("/api/theme/list");
+      return toResult(response).data;
+    },
+    enabled: hasCredentials(),
+    retry: false,
+    refetchOnWindowFocus: false,
   });
 }

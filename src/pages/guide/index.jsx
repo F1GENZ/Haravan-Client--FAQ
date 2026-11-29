@@ -1,8 +1,9 @@
-import { Alert, Card, Flex, Steps, Tag, Typography } from 'antd';
+import { Alert, Card, Flex, Image, Steps, Tabs, Tag, Typography } from 'antd';
 import {
   AppstoreOutlined,
   BulbOutlined,
   CloudUploadOutlined,
+  CodeOutlined,
   EditOutlined,
   FileExcelOutlined,
   OrderedListOutlined,
@@ -17,22 +18,21 @@ const { Paragraph, Text } = Typography;
 const Section = ({ icon, color, title, children }) => (
   <Card>
     <Flex align='center' gap={10} style={{ marginBottom: 14 }}>
-      <div
+      <span
         style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          justifyContent: 'center',
           width: 32,
           height: 32,
           borderRadius: 8,
-          background: `${color}14`,
+          background: `${color}1a`,
           color,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          flexShrink: 0,
           fontSize: 16,
         }}
       >
         {icon}
-      </div>
+      </span>
       <Text strong style={{ fontSize: 15 }}>
         {title}
       </Text>
@@ -51,176 +51,304 @@ const OrderedSteps = ({ items }) => (
   </ol>
 );
 
-const TIPS = [
-  ['Viết câu hỏi rõ ràng', 'Câu hỏi ngắn, đúng cách khách hàng thường hỏi; tránh thuật ngữ kỹ thuật.'],
-  ['Trả lời đầy đủ', 'Dùng danh sách, liên kết và định dạng để câu trả lời dễ đọc.'],
-  ['Phân loại nhất quán', 'Dùng cùng một tên phân loại cho cùng chủ đề để danh sách gọn và dễ quản lý.'],
-  ['Cập nhật thường xuyên', 'Rà lại FAQ mỗi khi chính sách giao hàng, đổi trả hay bảo hành thay đổi.'],
-  ['Chuẩn bị nội dung hàng loạt', 'Với danh sách dài, soạn trong bảng tính rồi nhập CSV theo đúng tiêu đề cột.'],
+const GuideImage = ({ src, caption }) => (
+  <figure style={{ margin: 0 }}>
+    <Image
+      src={src}
+      alt={caption}
+      style={{ borderRadius: 8, border: '1px solid #f0f0f0', maxWidth: 720, width: '100%' }}
+      preview={{ mask: 'Xem lớn' }}
+    />
+    <figcaption style={{ marginTop: 6 }}>
+      <Text type='secondary' style={{ fontSize: 12 }}>{caption}</Text>
+    </figcaption>
+  </figure>
+);
+
+const MANUAL_STEPS = [
+  {
+    image: '/guide/step1-themes.jpg',
+    caption: 'Trang Quản lý giao diện trong trang quản trị Haravan',
+    text: (
+      <>
+        Mở trang quản trị Haravan, vào <Text strong>Website → Giao diện</Text>.
+      </>
+    ),
+  },
+  {
+    image: '/guide/step2-menu.jpg',
+    caption: 'Menu ⋯ của theme với mục Chỉnh sửa code',
+    text: (
+      <>
+        Trên theme muốn hiển thị FAQ, bấm nút <Text strong>⋯</Text> rồi chọn <Text strong>Chỉnh sửa code</Text>.
+      </>
+    ),
+  },
+  {
+    image: '/guide/step3-editor.jpg',
+    caption: 'Trình soạn code với danh sách file bên trái',
+    text: (
+      <>
+        Trong ô <Text strong>Tìm file</Text>, gõ <Text code>product.liquid</Text> (hoặc{' '}
+        <Text code>collection.liquid</Text>, <Text code>page.liquid</Text> tuỳ nơi muốn hiển thị) rồi mở file đó.
+      </>
+    ),
+  },
+  {
+    image: '/guide/step4-template.jpg',
+    caption: 'Dòng include f1genz-faq trong product.liquid sau khi dán',
+    text: (
+      <>
+        Dán dòng include vào cuối file (hoặc vị trí bạn muốn FAQ xuất hiện) rồi bấm <Text strong>Lưu</Text> ở
+        góc phải trên. Ảnh minh hoạ là kết quả sau khi dán.
+      </>
+    ),
+  },
 ];
+
+const InstallTab = () => (
+  <Flex vertical gap={16}>
+    <Section icon={<CloudUploadOutlined />} color='#13c2c2' title='Cách tự động (khuyên dùng — 1 phút)'>
+      <Steps
+        direction='vertical'
+        size='small'
+        items={[
+          {
+            title: 'Mở trang "Hiển thị trên website"',
+            description: (
+              <>
+                Vào <Link to='/storefront'>Hiển thị trên website</Link> trong menu bên trái.
+              </>
+            ),
+            status: 'finish',
+          },
+          {
+            title: 'Chọn theme',
+            description:
+              'Chọn theme muốn hiển thị FAQ trong ô chọn đầu trang. Mặc định là theme đang xuất bản; có thể chọn theme sao chép để test trước.',
+            status: 'finish',
+          },
+          {
+            title: 'Bấm "Cài vào theme"',
+            description: 'Ứng dụng ghi snippet f1genz-faq vào theme. Nếu đã cài, nút đổi thành Cập nhật hoặc Cài lại.',
+            status: 'finish',
+          },
+          {
+            title: 'Chèn vào template',
+            description: (
+              <>
+                Trong thẻ <Text strong>Chèn tự động vào template</Text>, giữ nguyên các template đã chọn sẵn
+                (sản phẩm, danh mục, trang) rồi bấm <Text strong>Chèn vào template đã chọn</Text>. Xong — FAQ
+                xuất hiện trên website sau khoảng 1 phút.
+              </>
+            ),
+            status: 'finish',
+          },
+        ]}
+      />
+      <Alert
+        type='info'
+        showIcon
+        message='Ứng dụng tự sao lưu từng template trước khi chèn. Muốn thay đổi: dùng nút Gỡ để xoá phần FAQ, hoặc Khôi phục bản gốc để trả template về như cũ.'
+      />
+    </Section>
+
+    <Section icon={<CodeOutlined />} color='#722ed1' title='Cách thủ công (khi không dùng chèn tự động)'>
+      <Paragraph style={{ margin: 0 }}>
+        Copy một trong hai dòng dưới đây, rồi làm theo các bước trong ảnh phía dưới để dán vào template cần
+        hiển thị:
+      </Paragraph>
+      <ul style={{ margin: 0, paddingLeft: 20, listStyle: 'disc', display: 'grid', gap: 6 }}>
+        <li>
+          <Text code style={{ wordBreak: 'break-all' }}>{"{% assign faq_title = 'Câu hỏi thường gặp' %}{% include 'f1genz-faq' %}"}</Text>
+          {' '}— tự chọn FAQ theo template (sản phẩm, danh mục, trang hoặc shop). Khuyên dùng.
+        </li>
+        <li>
+          <Text code style={{ wordBreak: 'break-all' }}>{"{% assign faq_title = 'Câu hỏi thường gặp' %}{% assign faq_source = 'shop' %}{% include 'f1genz-faq' %}"}</Text>
+          {' '}— luôn hiển thị FAQ của shop ở mọi nơi.
+        </li>
+      </ul>
+      <Paragraph type='secondary' style={{ margin: 0 }}>
+        Bỏ phần <Text code>assign faq_title</Text> nếu không muốn hiện tiêu đề phía trên danh sách. Nếu bạn dán
+        tay mà chưa cài snippet, hãy vào <Link to='/storefront'>Hiển thị trên website</Link> bấm{' '}
+        <Text strong>Cài vào theme</Text> trước — thiếu snippet trang sẽ báo lỗi.
+      </Paragraph>
+      {MANUAL_STEPS.map((step, index) => (
+        <Flex key={index} vertical gap={8}>
+          <Text strong>
+            Bước {index + 1}: {step.text}
+          </Text>
+          <GuideImage src={step.image} caption={step.caption} />
+        </Flex>
+      ))}
+      <Alert
+        type='info'
+        showIcon
+        message='FAQ hiển thị dạng mở rộng/thu gọn, không cần JavaScript. JSON-LD FAQPage tự động chứa mọi câu hỏi hiển thị, và snippet không hiển thị gì khi danh sách trống.'
+      />
+    </Section>
+  </Flex>
+);
+
+const UsageTab = () => (
+  <Flex vertical gap={16}>
+    <Section icon={<AppstoreOutlined />} color='#1677ff' title='Bước 1: Chọn phạm vi quản lý'>
+      <Paragraph style={{ margin: 0 }}>
+        Menu bên trái có bốn phạm vi: <Text strong>Câu hỏi của shop</Text>, <Text strong>Sản phẩm</Text>,{' '}
+        <Text strong>Danh mục</Text> và <Text strong>Trang</Text>. Mỗi phạm vi có bộ câu hỏi riêng.
+      </Paragraph>
+      <OrderedSteps
+        items={[
+          'Chọn phạm vi ở menu bên trái. Câu hỏi của shop hiển thị ngay.',
+          'Với sản phẩm, danh mục hoặc trang: gõ ít nhất 2 ký tự vào ô tìm kiếm ở đầu trang.',
+          'Chọn một kết quả gợi ý để mở danh sách câu hỏi của mục đó.',
+          'Tên mục đang chỉnh sửa hiện trên đường dẫn phía trên tiêu đề và ở đầu danh sách.',
+        ]}
+      />
+    </Section>
+
+    <Section icon={<PlusOutlined />} color='#13c2c2' title='Bước 2: Thêm câu hỏi mới'>
+      <Steps
+        direction='vertical'
+        size='small'
+        items={[
+          { title: 'Bấm "Thêm câu hỏi mới"', description: 'Nút nằm ở góc phải phía trên danh sách câu hỏi.', status: 'finish' },
+          { title: 'Nhập câu hỏi', description: 'Đây là tiêu đề hiển thị trong danh sách FAQ trên website.', status: 'finish' },
+          { title: 'Chọn phân loại', description: 'Chọn phân loại đã có trong gợi ý hoặc nhập phân loại mới.', status: 'finish' },
+          { title: 'Soạn câu trả lời', description: 'Định dạng chữ, tạo liên kết, danh sách và bảng trong trình soạn thảo.', status: 'finish' },
+          { title: 'Lưu', description: 'Câu hỏi mới được xếp vào cuối danh sách.', status: 'finish' },
+        ]}
+      />
+    </Section>
+
+    <Section icon={<EditOutlined />} color='#fa8c16' title='Bước 3: Chỉnh sửa, nhân bản và xóa'>
+      <OrderedSteps
+        items={[
+          <>Bấm <Text strong>Chỉnh sửa</Text> để sửa câu hỏi, câu trả lời hoặc phân loại.</>,
+          <>Bấm <Text strong>Nhân bản</Text> để tạo bản sao có hậu tố "(bản sao)", giữ nguyên câu trả lời và phân loại.</>,
+          <>Bấm <Text strong>Xóa</Text> rồi xác nhận để xóa câu hỏi.</>,
+        ]}
+      />
+      <Alert type='warning' showIcon message='Xóa câu hỏi không thể hoàn tác.' />
+    </Section>
+
+    <Section icon={<OrderedListOutlined />} color='#722ed1' title='Bước 4: Sắp xếp thứ tự hiển thị'>
+      <Paragraph style={{ margin: 0 }}>
+        Danh sách thường được nhóm theo phân loại. Chế độ sắp xếp hiển thị mọi câu hỏi thành một danh sách
+        phẳng theo đúng thứ tự trên website.
+      </Paragraph>
+      <OrderedSteps
+        items={[
+          <>Bấm <Text strong>Sắp xếp</Text>.</>,
+          'Giữ biểu tượng kéo ở đầu mỗi dòng và kéo câu hỏi đến vị trí mong muốn.',
+          <>Bấm <Text strong>Lưu thứ tự</Text> để áp dụng, hoặc <Text strong>Hủy</Text> để bỏ thay đổi.</>,
+        ]}
+      />
+    </Section>
+
+    <Section icon={<FileExcelOutlined />} color='#52c41a' title='Xuất và nhập CSV'>
+      <Paragraph style={{ margin: 0 }}>
+        <Text strong>Xuất CSV</Text> tải mọi câu hỏi của mục đang chọn thành file UTF-8.{' '}
+        <Text strong>Nhập CSV</Text> tạo câu hỏi hàng loạt từ file CSV.
+      </Paragraph>
+      <Paragraph style={{ margin: 0 }}>
+        Dòng đầu tiên là tiêu đề theo đúng thứ tự: <Tag>question</Tag>
+        <Tag>answer</Tag>
+        <Tag>categories</Tag>
+        <Tag>position</Tag>
+      </Paragraph>
+      <ul style={{ margin: 0, paddingLeft: 20, listStyle: 'disc', display: 'grid', gap: 4 }}>
+        <li><Text code>answer</Text> có thể chứa HTML, dấu phẩy, dấu ngoặc kép và xuống dòng.</li>
+        <li><Text code>position</Text> có thể để trống để tự xếp vào cuối danh sách.</li>
+      </ul>
+      <Paragraph type='secondary' style={{ margin: 0 }}>
+        Quá trình nhập chạy tuần tự với thanh tiến trình; dòng lỗi được liệt kê kèm số dòng sau khi hoàn tất.
+      </Paragraph>
+    </Section>
+
+    <Section icon={<RobotOutlined />} color='#13c2c2' title='Gợi ý câu hỏi bằng AI'>
+      <Paragraph style={{ margin: 0 }}>
+        <Text strong>Gợi ý bằng AI</Text> nằm cạnh nút <Text strong>Nhập CSV</Text>: AI đọc nội dung của shop,
+        sản phẩm, danh mục hoặc trang đang chọn rồi đề xuất câu hỏi và câu trả lời mẫu.
+      </Paragraph>
+      <OrderedSteps
+        items={[
+          'Bấm "Gợi ý bằng AI" rồi bấm "Tạo gợi ý"; AI đọc nội dung trong khoảng 15 giây.',
+          'Bỏ chọn câu không dùng, sửa lại câu hỏi, câu trả lời và phân loại nếu cần.',
+          <>Bấm <Text strong>Thêm N câu đã chọn</Text> để lưu vào danh sách; mỗi câu hỏi được thêm tuần tự và câu lỗi được báo riêng.</>,
+        ]}
+      />
+      <Alert
+        type='warning'
+        showIcon
+        message='Mỗi shop có hạn mức gợi ý mỗi ngày, đặt lại lúc 0h giờ Việt Nam. AI có thể viết sai, nên luôn kiểm tra lại nội dung trước khi lưu.'
+      />
+    </Section>
+
+    <Section icon={<BulbOutlined />} color='#faad14' title='Mẹo sử dụng'>
+      <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))' }}>
+        {[
+          ['Viết câu hỏi rõ ràng', 'Câu hỏi ngắn, đúng cách khách hàng thường hỏi; tránh thuật ngữ kỹ thuật.'],
+          ['Trả lời đầy đủ', 'Dùng danh sách, liên kết và định dạng để câu trả lời dễ đọc.'],
+          ['Phân loại nhất quán', 'Dùng cùng một tên phân loại cho cùng chủ đề để danh sách gọn và dễ quản lý.'],
+          ['Cập nhật thường xuyên', 'Rà lại FAQ mỗi khi chính sách giao hàng, đổi trả hay bảo hành thay đổi.'],
+          ['Chuẩn bị nội dung hàng loạt', 'Với danh sách dài, soạn trong bảng tính rồi nhập CSV theo đúng tiêu đề cột.'],
+        ].map(([title, text]) => (
+          <div key={title} style={{ background: '#fafbfc', border: '1px solid #f0f0f0', borderRadius: 10, padding: '12px 14px' }}>
+            <Text strong style={{ display: 'block', marginBottom: 4 }}>
+              {title}
+            </Text>
+            <Text type='secondary' style={{ fontSize: 13 }}>
+              {text}
+            </Text>
+          </div>
+        ))}
+      </div>
+      <Paragraph type='secondary' style={{ margin: 0 }}>
+        Cần hỗ trợ thêm? Xem mục <Link to='/contact'>Liên hệ</Link>.
+      </Paragraph>
+    </Section>
+  </Flex>
+);
 
 const Guide = () => (
   <>
     <PageHeader
-      title='Hướng dẫn sử dụng'
-      subtitle='Các bước tạo, sắp xếp và hiển thị câu hỏi thường gặp trên website.'
+      title='Hướng dẫn'
+      subtitle='Gắn FAQ lên website và sử dụng ứng dụng hằng ngày.'
       crumbs={['Hướng dẫn']}
     />
-
-    <Flex vertical gap={16}>
-      <Alert
-        type='info'
-        showIcon
-        message='Trước khi bắt đầu'
-        description='Mở ứng dụng từ trang quản trị Haravan để đăng nhập. Phiên làm việc có hiệu lực 12 giờ; khi hết hạn, ứng dụng đưa bạn về trang đăng nhập. Khi hết hạn dùng thử, các thao tác thêm, sửa, xóa, sắp xếp, nhập CSV, lưu gợi ý AI và cài snippet bị khóa cho đến khi F1GENZ kích hoạt.'
-      />
-
-      <Section icon={<AppstoreOutlined />} color='#1677ff' title='Bước 1: Chọn phạm vi quản lý'>
-        <Paragraph style={{ margin: 0 }}>
-          Menu bên trái có bốn phạm vi: <Text strong>Câu hỏi của shop</Text>, <Text strong>Sản phẩm</Text>,{' '}
-          <Text strong>Danh mục</Text> và <Text strong>Trang</Text>. Mỗi phạm vi có bộ câu hỏi riêng.
-        </Paragraph>
-        <OrderedSteps
-          items={[
-            'Chọn phạm vi ở menu bên trái. Câu hỏi của shop hiển thị ngay.',
-            'Với sản phẩm, danh mục hoặc trang: gõ ít nhất 2 ký tự vào ô tìm kiếm ở đầu trang.',
-            'Chọn một kết quả gợi ý để mở danh sách câu hỏi của mục đó.',
-            'Tên mục đang chỉnh sửa hiện trên đường dẫn phía trên tiêu đề và ở đầu danh sách.',
-          ]}
-        />
-      </Section>
-
-      <Section icon={<PlusOutlined />} color='#13c2c2' title='Bước 2: Thêm câu hỏi mới'>
-        <Steps
-          direction='vertical'
-          size='small'
-          items={[
-            { title: 'Bấm "Thêm câu hỏi mới"', description: 'Nút nằm ở góc phải phía trên danh sách câu hỏi.', status: 'finish' },
-            { title: 'Nhập câu hỏi', description: 'Đây là tiêu đề hiển thị trong danh sách FAQ trên website.', status: 'finish' },
-            { title: 'Chọn phân loại', description: 'Chọn phân loại đã có trong gợi ý hoặc nhập phân loại mới.', status: 'finish' },
-            { title: 'Soạn câu trả lời', description: 'Định dạng chữ, tạo liên kết, danh sách và bảng trong trình soạn thảo.', status: 'finish' },
-            { title: 'Lưu', description: 'Câu hỏi mới được xếp vào cuối danh sách.', status: 'finish' },
-          ]}
-        />
-      </Section>
-
-      <Section icon={<EditOutlined />} color='#fa8c16' title='Bước 3: Chỉnh sửa, nhân bản và xóa'>
-        <OrderedSteps
-          items={[
-            <>Bấm <Text strong>Chỉnh sửa</Text> để sửa câu hỏi, câu trả lời hoặc phân loại.</>,
-            <>Bấm <Text strong>Nhân bản</Text> để tạo bản sao có hậu tố "(bản sao)", giữ nguyên câu trả lời và phân loại.</>,
-            <>Bấm <Text strong>Xóa</Text> rồi xác nhận để xóa câu hỏi.</>,
-          ]}
-        />
-        <Alert type='warning' showIcon message='Xóa câu hỏi không thể hoàn tác.' />
-      </Section>
-
-      <Section icon={<OrderedListOutlined />} color='#722ed1' title='Bước 4: Sắp xếp thứ tự hiển thị'>
-        <Paragraph style={{ margin: 0 }}>
-          Danh sách thường được nhóm theo phân loại. Chế độ sắp xếp hiển thị mọi câu hỏi thành một danh sách
-          phẳng theo đúng thứ tự trên website.
-        </Paragraph>
-        <OrderedSteps
-          items={[
-            <>Bấm <Text strong>Sắp xếp</Text>.</>,
-            'Giữ biểu tượng kéo ở đầu mỗi dòng và kéo câu hỏi đến vị trí mong muốn.',
-            <>Bấm <Text strong>Lưu thứ tự</Text> để áp dụng, hoặc <Text strong>Hủy</Text> để bỏ thay đổi.</>,
-          ]}
-        />
-      </Section>
-
-      <Section icon={<FileExcelOutlined />} color='#52c41a' title='Xuất và nhập CSV'>
-        <Paragraph style={{ margin: 0 }}>
-          <Text strong>Xuất CSV</Text> tải mọi câu hỏi của mục đang chọn thành file UTF-8.{' '}
-          <Text strong>Nhập CSV</Text> tạo câu hỏi hàng loạt từ file CSV.
-        </Paragraph>
-        <Paragraph style={{ margin: 0 }}>
-          Dòng đầu tiên là tiêu đề theo đúng thứ tự: <Tag>question</Tag>
-          <Tag>answer</Tag>
-          <Tag>categories</Tag>
-          <Tag>position</Tag>
-        </Paragraph>
-        <ul style={{ margin: 0, paddingLeft: 20, listStyle: 'disc', display: 'grid', gap: 4 }}>
-          <li><Text code>answer</Text> có thể chứa HTML, dấu phẩy, dấu ngoặc kép và xuống dòng.</li>
-          <li><Text code>position</Text> có thể để trống để tự xếp vào cuối danh sách.</li>
-        </ul>
-        <Paragraph type='secondary' style={{ margin: 0 }}>
-          Quá trình nhập chạy tuần tự với thanh tiến trình; dòng lỗi được liệt kê kèm số dòng sau khi hoàn tất.
-        </Paragraph>
-      </Section>
-
-      <Section icon={<RobotOutlined />} color='#13c2c2' title='Gợi ý câu hỏi bằng AI'>
-        <Paragraph style={{ margin: 0 }}>
-          <Text strong>Gợi ý bằng AI</Text> nằm cạnh nút <Text strong>Nhập CSV</Text>: AI đọc nội dung của shop,
-          sản phẩm, danh mục hoặc trang đang chọn rồi đề xuất câu hỏi và câu trả lời mẫu.
-        </Paragraph>
-        <OrderedSteps
-          items={[
-            'Bấm "Gợi ý bằng AI" rồi bấm "Tạo gợi ý"; AI đọc nội dung trong khoảng 15 giây.',
-            'Bỏ chọn câu không dùng, sửa lại câu hỏi, câu trả lời và phân loại nếu cần.',
-            <>Bấm <Text strong>Thêm N câu đã chọn</Text> để lưu vào danh sách; mỗi câu hỏi được thêm tuần tự và câu lỗi được báo riêng.</>,
-          ]}
-        />
-        <Alert
-          type='warning'
-          showIcon
-          message='Mỗi shop có 20 lượt gợi ý mỗi ngày, đặt lại lúc 0h giờ Việt Nam. AI có thể viết sai, nên luôn kiểm tra lại nội dung trước khi lưu.'
-        />
-      </Section>
-
-      <Section icon={<CloudUploadOutlined />} color='#eb2f96' title='Bước 5: Hiển thị FAQ trên website'>
-        <Paragraph style={{ margin: 0 }}>
-          Mở <Link to='/storefront'>Hiển thị trên website</Link>, bấm <Text strong>Cài vào theme</Text> (hoặc{' '}
-          <Text strong>Cập nhật</Text> khi có bản mới, <Text strong>Cài lại</Text> khi snippet đã là bản mới
-          nhất) để ghi snippet vào theme đang xuất bản. Sau đó dùng
-          mục <Text strong>Chèn tự động vào template</Text>; chỉ dán tay khi bạn muốn tự kiểm soát vị trí.
-        </Paragraph>
-        <OrderedSteps
-          items={[
-            <>Trong thẻ <Text strong>Chèn tự động vào template</Text>, tích các template cần hiển thị FAQ. Ứng dụng chọn sẵn sản phẩm, danh mục và trang khi các template đó chưa có FAQ.</>,
-            <>Nhập <Text strong>Tiêu đề hiển thị</Text> nếu muốn (tối đa 80 ký tự); để trống nếu không cần tiêu đề phía trên danh sách.</>,
-            <>Bấm <Text strong>Chèn vào template đã chọn</Text> rồi xác nhận. Ứng dụng sao lưu từng template trước khi ghi; storefront có thể mất khoảng 1 phút để cập nhật.</>,
-            <>Dùng <Text strong>Gỡ</Text> để chỉ xoá phần FAQ, hoặc <Text strong>Khôi phục bản gốc</Text> để trả template về nội dung trước khi chèn (chỉ khi template chưa bị sửa sau đó).</>,
-          ]}
-        />
-        <Paragraph style={{ margin: 0 }}>
-          <Text strong>Cách thủ công (dự phòng):</Text> dán một trong hai dòng include dưới đây vào template cần
-          hiển thị. Snippet tự chọn FAQ của sản phẩm, danh mục hoặc trang theo template và không hiển thị gì
-          khi chưa có câu hỏi.
-        </Paragraph>
-        <ul style={{ margin: 0, paddingLeft: 20, listStyle: 'disc', display: 'grid', gap: 6 }}>
-          <li><Text code style={{ wordBreak: 'break-all' }}>{"{% assign faq_title = 'Câu hỏi thường gặp' %}{% include 'f1genz-faq' %}"}</Text>: đặt tiêu đề rồi tự chọn FAQ theo template (sản phẩm, danh mục, trang hoặc shop).</li>
-          <li><Text code style={{ wordBreak: 'break-all' }}>{"{% assign faq_title = 'Câu hỏi thường gặp' %}{% assign faq_source = 'shop' %}{% include 'f1genz-faq' %}"}</Text>: đặt tiêu đề và luôn hiển thị FAQ của shop.</li>
-        </ul>
-        <Paragraph style={{ margin: 0 }}>
-          Bỏ dòng <Text code>assign faq_title</Text> nếu không muốn hiện tiêu đề. Khi bộ câu hỏi có từ 2
-          phân loại trở lên, snippet nhóm câu hỏi theo <Text strong>Phân loại</Text>.
-        </Paragraph>
-        <Alert
-          type='info'
-          showIcon
-          message='FAQ hiển thị dạng mở rộng/thu gọn, không cần JavaScript. JSON-LD FAQPage tự động chứa mọi câu hỏi hiển thị, và snippet không hiển thị gì khi danh sách trống.'
-        />
-      </Section>
-
-      <Section icon={<BulbOutlined />} color='#faad14' title='Mẹo sử dụng'>
-        <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))' }}>
-          {TIPS.map(([title, text]) => (
-            <div key={title} style={{ background: '#fafbfc', border: '1px solid #f0f0f0', borderRadius: 10, padding: '12px 14px' }}>
-              <Text strong style={{ display: 'block', marginBottom: 4 }}>
-                {title}
-              </Text>
-              <Text type='secondary' style={{ fontSize: 13 }}>
-                {text}
-              </Text>
-            </div>
-          ))}
-        </div>
-        <Paragraph type='secondary' style={{ margin: 0 }}>
-          Cần hỗ trợ thêm? Xem mục <Link to='/contact'>Liên hệ</Link>.
-        </Paragraph>
-      </Section>
-    </Flex>
+    <Alert
+      type='info'
+      showIcon
+      style={{ marginBottom: 16 }}
+      message='Trước khi bắt đầu'
+      description='Mở ứng dụng từ trang quản trị Haravan để đăng nhập. Phiên làm việc có hiệu lực 12 giờ; khi hết hạn, ứng dụng đưa bạn về trang đăng nhập. Khi hết hạn dùng thử, các thao tác thêm, sửa, xóa, sắp xếp, nhập CSV, lưu gợi ý AI và cài snippet bị khóa cho đến khi F1GENZ kích hoạt.'
+    />
+    <Tabs
+      defaultActiveKey='install'
+      size='large'
+      items={[
+        {
+          key: 'install',
+          label: (
+            <span>
+              <CodeOutlined /> Gắn code lên website
+            </span>
+          ),
+          children: <InstallTab />,
+        },
+        {
+          key: 'usage',
+          label: (
+            <span>
+              <AppstoreOutlined /> Sử dụng ứng dụng
+            </span>
+          ),
+          children: <UsageTab />,
+        },
+      ]}
+    />
   </>
 );
 
