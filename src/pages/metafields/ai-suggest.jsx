@@ -19,7 +19,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { createFaq, registerCreatedFaq } from '../../common/MetafieldsServices';
 import { useAiQuota, useAiSuggest } from '../../common/AiServices';
 import { toResultError } from '../../common/apiResult';
-import { nextFaqPosition } from '../../lib/faq';
+import { bulkCreatePositions, MAX_FAQ_POSITION } from '../../lib/faq';
 import {
   selectedSuggestionDrafts,
   suggestionToPayload,
@@ -140,8 +140,9 @@ const AiSuggestModal = ({ open, onClose, type, objectid, entries, canWrite, retu
   const handleSave = async () => {
     if (!canSave) return;
 
-    const basePosition = nextFaqPosition(entries);
     const items = selectedDrafts;
+    const positions = bulkCreatePositions(entries, items.length);
+    const importableItems = items.slice(0, positions.length);
     const saved = new Set();
     const failures = [];
 
@@ -150,15 +151,22 @@ const AiSuggestModal = ({ open, onClose, type, objectid, entries, canWrite, retu
     setSavedCount(0);
     setProgress({ processed: 0, total: items.length });
 
+    // Drafts past the API position cap are rejected upfront instead of one rejected request each.
+    items.slice(positions.length).forEach((draft) => {
+      failures.push({
+        question: draft.question,
+        message: `Bỏ qua: vượt quá giới hạn ${MAX_FAQ_POSITION} vị trí hiển thị.`,
+      });
+    });
     let processed = 0;
 
-    for (let index = 0; index < items.length; index += 1) {
-      const draft = items[index];
+    for (let index = 0; index < importableItems.length; index += 1) {
+      const draft = importableItems[index];
       const payload = suggestionToPayload({
         type,
         objectid,
         draft,
-        position: basePosition + index,
+        position: positions[index],
       });
 
       try {

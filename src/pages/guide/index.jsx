@@ -1,11 +1,13 @@
 import { Alert, Card, Flex, Image, Steps, Tabs, Tag, Typography } from 'antd';
 import {
   AppstoreOutlined,
+  BarChartOutlined,
   BulbOutlined,
   CloudUploadOutlined,
   CodeOutlined,
   EditOutlined,
   FileExcelOutlined,
+  InboxOutlined,
   OrderedListOutlined,
   PlusOutlined,
   RobotOutlined,
@@ -284,6 +286,34 @@ const UsageTab = () => (
         message='Mỗi shop có hạn mức gợi ý mỗi ngày, đặt lại lúc 0h giờ Việt Nam. AI có thể viết sai, nên luôn kiểm tra lại nội dung trước khi lưu.'
       />
     </Section>
+    <Section icon={<InboxOutlined />} color='#1677ff' title='Câu hỏi từ khách và AI trả lời tự động'>
+      <Paragraph style={{ margin: 0 }}>
+        Khi FAQ đã hiển thị trên website, khách có thể <Text strong>đặt câu hỏi ngay tại đó</Text>. AI đọc nội
+        dung của trang và bộ FAQ của shop để trả lời tức thì; câu nào AI không trả lời được sẽ chuyển vào
+        mục <Link to='/questions'>Câu hỏi của khách</Link> (có badge đếm số câu chờ).
+      </Paragraph>
+      <OrderedSteps
+        items={[
+          'Mở mục "Câu hỏi của khách" trong menu bên trái để xem câu hỏi đang chờ.',
+          'Bấm "Trả lời", soạn nội dung và lưu — câu hỏi và câu trả lời tự động đăng lên FAQ của trang khách đã hỏi.',
+          'Bấm "Bỏ qua" với câu không cần đăng; câu đã xử lý nằm ở hai thẻ còn lại.',
+        ]}
+      />
+      <Alert
+        type='info'
+        showIcon
+        message='Shop nhận email nhắc khi có câu hỏi mới (tối đa 1 thư mỗi 30 phút), gửi tới email liên hệ trong phần Cấu hình cửa hàng của Haravan. AI chỉ trả lời từ nội dung thật của shop và không bịa thông tin khi không có căn cứ.'
+      />
+    </Section>
+
+    <Section icon={<BarChartOutlined />} color='#389e0d' title='Theo dõi hiệu quả AI'>
+      <Paragraph style={{ margin: 0 }}>
+        Mục <Link to='/ai-stats'>Hiệu quả AI</Link> cho biết mỗi ngày có bao nhiêu câu hỏi được AI trả lời tự động,
+        bao nhiêu câu chuyển cho shop và vì sao (ngoài phạm vi nội dung, quá hạn mức...). Nhiều câu rơi vào
+        nhóm chưa trả lời được là dấu hiệu cần bổ sung FAQ cho chủ đề đó.
+      </Paragraph>
+    </Section>
+
 
     <Section icon={<BulbOutlined />} color='#faad14' title='Mẹo sử dụng'>
       <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))' }}>

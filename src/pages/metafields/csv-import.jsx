@@ -5,7 +5,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { createFaq, registerCreatedFaq } from '../../common/MetafieldsServices';
 import { toResultError } from '../../common/apiResult';
 import { parseFaqCsv } from '../../lib/csv';
-import { buildFaqPayload, createFaqKey, nextFaqPosition } from '../../lib/faq';
+import { buildFaqPayload, bulkCreatePositions, createFaqKey, MAX_FAQ_POSITION } from '../../lib/faq';
 
 const { Paragraph, Text } = Typography;
 
@@ -56,13 +56,21 @@ const CsvImportModal = ({ open, onClose, type, objectid, entries, canWrite }) =>
   const handleImport = async () => {
     if (!canWrite || running || validRows.length === 0) return;
 
-    const basePosition = nextFaqPosition(entries);
+    const positions = bulkCreatePositions(entries, validRows.length);
     const collectedFailures = invalidRows.map((row) => ({
       line: row.line,
       message: row.error,
     }));
 
     setRunning(true);
+    // Rows past the API position cap are rejected upfront: one line in the failures list instead of
+    // one rejected request per row.
+    validRows.slice(positions.length).forEach((row) => {
+      collectedFailures.push({
+        line: row.line,
+        message: `Bỏ qua: vượt quá giới hạn ${MAX_FAQ_POSITION} vị trí hiển thị.`,
+      });
+    });
     setFinished(false);
     setFailures([]);
     setProgress({ processed: 0, total: validRows.length });
@@ -70,14 +78,15 @@ const CsvImportModal = ({ open, onClose, type, objectid, entries, canWrite }) =>
     let processed = 0;
     let created = 0;
 
-    for (let index = 0; index < validRows.length; index += 1) {
-      const row = validRows[index];
+    const importableRows = validRows.slice(0, positions.length);
+    for (let index = 0; index < importableRows.length; index += 1) {
+      const row = importableRows[index];
       const payload = buildFaqPayload({
         type,
         objectid,
         key: createFaqKey(),
         ...row.value,
-        position: row.value.position ?? basePosition + index,
+        position: row.value.position ?? positions[index],
       });
 
       try {

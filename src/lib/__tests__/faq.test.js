@@ -11,6 +11,7 @@ import {
   isCompliantFaqKey,
   isFaqFormDirty,
   maxFaqPosition,
+  bulkCreatePositions,
   nextFaqPosition,
   normalizePosition,
   parseFaqValue,
@@ -96,6 +97,12 @@ describe('positions', () => {
     expect(maxFaqPosition(entries)).toBe(7);
     expect(nextFaqPosition(entries)).toBe(8);
     expect(nextFaqPosition([])).toBe(1);
+  });
+
+  it('truncates bulk positions at the API cap', () => {
+    expect(bulkCreatePositions([], 3)).toEqual([1, 2, 3]);
+    expect(bulkCreatePositions([makeEntry(1, 999)], 5)).toEqual([1000]);
+    expect(bulkCreatePositions([makeEntry(1, 1000)], 3)).toEqual([]);
   });
 });
 

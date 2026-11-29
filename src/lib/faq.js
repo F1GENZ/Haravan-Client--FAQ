@@ -73,6 +73,19 @@ export function nextFaqPosition(entries) {
   return maxFaqPosition(entries) + 1;
 }
 
+/**
+ * Consecutive positions for a bulk create, truncated at the API cap so rows beyond it fail once,
+ * upfront, instead of one rejected request each.
+ */
+export function bulkCreatePositions(entries, count) {
+  const base = nextFaqPosition(entries);
+  const positions = [];
+  for (let index = 0; index < count && base + index <= MAX_FAQ_POSITION; index += 1) {
+    positions.push(base + index);
+  }
+  return positions;
+}
+
 export function createFaqKey(now = Date.now(), random = Math.random) {
   const time = Math.max(0, Math.floor(now)).toString(36);
   const suffix = Math.floor(random() * 36 ** 6)

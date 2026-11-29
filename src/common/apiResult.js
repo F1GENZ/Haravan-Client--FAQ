@@ -7,8 +7,8 @@ import {
 const STATUS_MESSAGES = {
   400: "Dữ liệu không hợp lệ.",
   408: "Đường truyền mạng không ổn định.",
-  502: "502 Bad Gateway",
-  503: "Không tìm thấy thông tin máy chủ.",
+  502: "Máy chủ tạm thời không phản hồi, vui lòng thử lại.",
+  503: "Máy chủ tạm thời không khả dụng, vui lòng thử lại.",
   504: "Không nhận được phản hồi từ máy chủ.",
 };
 
