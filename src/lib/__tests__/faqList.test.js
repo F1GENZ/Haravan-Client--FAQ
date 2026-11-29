@@ -191,14 +191,13 @@ describe('listErrorCopy', () => {
 
 describe('describeBulkResult', () => {
   it('summarizes a fully successful run', () => {
-    const result = describeBulkResult({ action: BULK_ACTIONS.delete, succeeded: 2 });
+    const result = describeBulkResult({ succeeded: 2 });
     expect(result.type).toBe('success');
     expect(result.summary).toBe('Đã xóa 2 câu hỏi.');
   });
 
   it('reports skipped, failed and stopped runs', () => {
     const result = describeBulkResult({
-      action: BULK_ACTIONS.delete,
       succeeded: 1,
       failures: [{ question: 'b', message: 'lỗi' }],
       skipped: 2,
@@ -212,7 +211,7 @@ describe('describeBulkResult', () => {
   });
 
   it('falls back when nothing ran', () => {
-    expect(describeBulkResult({ action: BULK_ACTIONS.delete }).summary).toBe(
+    expect(describeBulkResult({}).summary).toBe(
       'Không có câu hỏi nào được xử lý.'
     );
   });

@@ -271,7 +271,7 @@ const Metafields = () => {
       setBulk({
         ...EMPTY_BULK,
         action,
-        result: describeBulkResult({ action, skipped: plan.skipped.length }),
+        result: describeBulkResult({ skipped: plan.skipped.length }),
       });
       return;
     }
@@ -336,7 +336,6 @@ const Metafields = () => {
         total: plan.runnable.length,
         failures,
         result: describeBulkResult({
-          action,
           succeeded: succeeded.length,
           failures,
           skipped,

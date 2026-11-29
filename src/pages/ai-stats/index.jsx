@@ -46,14 +46,23 @@ const AiStatsPage = () => {
       title: 'Chuyển shop',
       dataIndex: 'fallback',
       key: 'fallback',
-      render: (value, row) => (
-        <span>
-          {value}
-          <Text type='secondary' style={{ fontSize: 12 }}>
-            {` (${row.answerNull} không trả lời được${row.quotaExhausted ? `, ${row.quotaExhausted} hết hạn mức` : ''}${row.systemError ? `, ${row.systemError} lỗi` : ''}${row.rateLimited ? `, ${row.rateLimited} giới hạn` : ''}${row.expired ? `, ${row.expired} hết hạn dùng thử` : ''})`}
-          </Text>
-        </span>
-      ),
+      render: (value, row) => {
+        if (!value) return <span>0</span>;
+        const parts = [];
+        if (row.answerNull) parts.push(`${row.answerNull} không trả lời được`);
+        if (row.quotaExhausted) parts.push(`${row.quotaExhausted} hết hạn mức`);
+        if (row.systemError) parts.push(`${row.systemError} lỗi`);
+        if (row.rateLimited) parts.push(`${row.rateLimited} giới hạn`);
+        if (row.expired) parts.push(`${row.expired} hết hạn dùng thử`);
+        return (
+          <span>
+            {value}
+            {parts.length > 0 && (
+              <Text type='secondary' style={{ fontSize: 12 }}>{` (${parts.join(', ')})`}</Text>
+            )}
+          </span>
+        );
+      },
     },
     {
       title: 'Tỉ lệ trả lời trực tiếp',

@@ -1,4 +1,4 @@
-import { DEFAULT_CATEGORY, buildFaqPayload, parseFaqValue } from "./faq";
+import { DEFAULT_CATEGORY, parseFaqValue } from "./faq";
 
 export const PREVIEW_MAX_LENGTH = 240;
 
@@ -122,7 +122,6 @@ export function listErrorCopy({ hasEntries = false, status = 0, message = "" } =
 }
 
 export function describeBulkResult({
-  action,
   succeeded = 0,
   failures = [],
   skipped = 0,
