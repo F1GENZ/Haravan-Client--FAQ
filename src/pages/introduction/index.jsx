@@ -1,11 +1,14 @@
 import { Card, Flex, Typography } from 'antd';
 import {
   AppstoreOutlined,
+  BarChartOutlined,
   CheckCircleFilled,
   CloudUploadOutlined,
   EditOutlined,
   FileExcelOutlined,
   OrderedListOutlined,
+  QuestionCircleOutlined,
+  RobotOutlined,
   RocketOutlined,
   SearchOutlined,
   StarOutlined,
@@ -16,6 +19,21 @@ import PageHeader from '../../components/page-header';
 const { Paragraph, Text } = Typography;
 
 const FEATURES = [
+  {
+    icon: <RobotOutlined style={{ color: '#0958d9', fontSize: 18 }} />,
+    title: 'AI trả lời tự động',
+    text: 'Khách đặt câu hỏi ngay trên trang sản phẩm; AI đọc nội dung sản phẩm, danh mục hoặc trang và trả lời tức thì bằng dữ liệu thật của shop, không bịa thông tin khi không có căn cứ.',
+  },
+  {
+    icon: <QuestionCircleOutlined style={{ color: '#d4380d', fontSize: 18 }} />,
+    title: 'Khách hỏi, shop trả lời',
+    text: 'Câu hỏi AI không trả lời được chuyển cho shop; chủ shop trả lời một lần và câu trả lời tự động thành FAQ hiển thị vĩnh viễn cho mọi khách sau.',
+  },
+  {
+    icon: <BarChartOutlined style={{ color: '#389e0d', fontSize: 18 }} />,
+    title: 'Đo hiệu quả AI',
+    text: 'Trang Hiệu quả AI cho biết bao nhiêu câu hỏi được trả lời tự động, bao nhiêu chuyển cho shop và lý do — quyết định dựa trên số liệu thật.',
+  },
   {
     icon: <AppstoreOutlined style={{ color: '#1677ff', fontSize: 18 }} />,
     title: 'Bốn phạm vi câu hỏi',
@@ -54,6 +72,7 @@ const FEATURES = [
 ];
 
 const BENEFITS = [
+  'Khách được trả lời tức thì 24/7 kể cả ngoài giờ làm việc.',
   'Giảm câu hỏi lặp lại gửi tới đội chăm sóc khách hàng.',
   'Khách hàng tự tìm được câu trả lời ngay trên trang sản phẩm.',
   'Câu hỏi và câu trả lời có dữ liệu có cấu trúc để công cụ tìm kiếm và trợ lý AI đọc đúng nội dung.',
@@ -64,7 +83,7 @@ const Introduction = () => (
   <>
     <PageHeader
       title='Giới thiệu F1GENZ FAQ'
-      subtitle='Quản lý và hiển thị câu hỏi thường gặp cho cửa hàng Haravan.'
+      subtitle='Câu hỏi thường gặp có AI trả lời tự động cho cửa hàng Haravan.'
       crumbs={['Giới thiệu']}
     />
 
