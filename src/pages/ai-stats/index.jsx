@@ -14,7 +14,7 @@ const percent = (value) => (value === null ? '—' : `${Math.round(value * 100)}
 const latency = (value) => (value === null ? '—' : value >= 1000 ? `${(value / 1000).toFixed(1)} giây` : `${value} ms`);
 
 const secondaryMetricCard = (title, value) => (
-  <Card styles={{ body: { padding: 16 } }}>
+  <Card style={{ height: '100%' }} styles={{ body: { padding: 16, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center' } }}>
     <Statistic
       title={title}
       value={value}
@@ -156,7 +156,7 @@ const AiStatsPage = () => {
               </Card>
             </Col>
             <Col xs={24} md={14} xl={15}>
-              <Row gutter={[12, 12]}>
+              <Row gutter={[12, 12]} align='stretch' style={{ height: '100%' }}>
                 <Col xs={24} sm={8}>{secondaryMetricCard('Lượt khách hỏi', totals.shopperTotal)}</Col>
                 <Col xs={24} sm={8}>{secondaryMetricCard('AI trả lời trực tiếp', totals.aiAnswered)}</Col>
                 <Col xs={24} sm={8}>{secondaryMetricCard('Chuyển shop xử lý', totals.fallback)}</Col>
