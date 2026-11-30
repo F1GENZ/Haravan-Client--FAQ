@@ -186,7 +186,7 @@ const InstallTab = () => (
       <Alert
         type='info'
         showIcon
-        message='FAQ hiển thị dạng mở rộng/thu gọn, không cần JavaScript. JSON-LD FAQPage tự động chứa mọi câu hỏi hiển thị, và snippet không hiển thị gì khi danh sách trống.'
+        message='Danh sách FAQ hiển thị dạng mở rộng/thu gọn bằng HTML thuần; JSON-LD FAQPage tự động chứa mọi câu hỏi hiển thị và không hiển thị gì khi danh sách trống. Khung hỏi đáp cho khách có kèm script gọn nhẹ.'
       />
     </Section>
   </Flex>
@@ -353,7 +353,7 @@ const Guide = () => (
       showIcon
       style={{ marginBottom: 16 }}
       message='Trước khi bắt đầu'
-      description='Mở ứng dụng từ trang quản trị Haravan để đăng nhập. Phiên làm việc có hiệu lực 12 giờ; khi hết hạn, ứng dụng đưa bạn về trang đăng nhập. Khi hết hạn dùng thử, các thao tác thêm, sửa, xóa, sắp xếp, nhập CSV, lưu gợi ý AI và cài snippet bị khóa cho đến khi F1GENZ kích hoạt.'
+      description='Mở ứng dụng từ trang quản trị Haravan để đăng nhập. Phiên làm việc có hiệu lực 12 giờ; khi hết hạn, ứng dụng đưa bạn về trang đăng nhập. Khi hết hạn dùng thử, các thao tác thêm, sửa, xóa, sắp xếp, nhập CSV, lưu gợi ý AI, trả lời hoặc bỏ qua câu hỏi khách và cài snippet bị khóa cho đến khi bạn chọn hoặc gia hạn gói trong Haravan Admin.'
     />
     <Tabs
       defaultActiveKey='install'

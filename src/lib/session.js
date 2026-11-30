@@ -1,5 +1,8 @@
+import { getPreferredSafeStorage, safeSessionStorage } from "./safeStorage";
+
 export const SESSION_KEY = "faq_session";
 export const ORGID_KEY = "orgid";
+const RETURN_TO_KEY = "faq_return_to";
 
 function isStoredValue(value) {
   return (
@@ -10,16 +13,27 @@ function isStoredValue(value) {
   );
 }
 
-/**
- * localStorage first: the Haravan authorize page shows the consent screen on every visit even
- * after install, so a session that dies with the tab means a consent click for every open.
- * Keeping the credential across tabs (its 12h server-side expiry still applies) is what lets
- * a merchant reopen the app without a new OAuth round trip. sessionStorage is the fallback
- * for environments where localStorage is unavailable.
- */
-function getStorage() {
-  if (typeof window === "undefined") return null;
-  return window.localStorage || window.sessionStorage || null;
+/** Validates an internal app path before persisting/navigating after OAuth to block open redirects. */
+export function isSafeReturnPath(path) {
+  if (typeof path !== "string" || !path.startsWith("/") || path.startsWith("//") || path.includes("\\")) {
+    return false;
+  }
+  for (let i = 0; i < path.length; i += 1) {
+    const code = path.charCodeAt(i);
+    if (code <= 0x20 || code === 0x7f) return false;
+  }
+  return !/^\/install(?:$|\/|\?|#)/.test(path);
+}
+
+export function saveReturnTo(path) {
+  if (!isSafeReturnPath(path)) return;
+  safeSessionStorage.setItem(RETURN_TO_KEY, path);
+}
+
+export function consumeReturnTo() {
+  const saved = safeSessionStorage.getItem(RETURN_TO_KEY);
+  safeSessionStorage.removeItem(RETURN_TO_KEY);
+  return isSafeReturnPath(saved) ? saved : null;
 }
 
 export function parseSessionFragment(hash) {
@@ -39,23 +53,21 @@ export function parseSessionFragment(hash) {
 }
 
 export function getSessionToken() {
-  const storage = getStorage();
-  const token = storage ? storage.getItem(SESSION_KEY) : null;
+  const token = getPreferredSafeStorage().getItem(SESSION_KEY);
   return isStoredValue(token) ? token : null;
 }
 
 export function getOrgid() {
-  const storage = getStorage();
-  const orgid = storage ? storage.getItem(ORGID_KEY) : null;
+  const orgid = getPreferredSafeStorage().getItem(ORGID_KEY);
   return isStoredValue(orgid) ? orgid : null;
 }
 
 export function hasSession() {
   return Boolean(getSessionToken());
 }
+
 export function storeSession({ session, orgid }) {
-  const storage = getStorage();
-  if (!storage) return;
+  const storage = getPreferredSafeStorage();
   storage.setItem(SESSION_KEY, session);
   if (isStoredValue(orgid)) {
     storage.setItem(ORGID_KEY, orgid);
@@ -80,7 +92,5 @@ export function hasCredentials() {
 }
 
 export function clearSessionToken() {
-  const storage = getStorage();
-  if (!storage) return;
-  storage.removeItem(SESSION_KEY);
+  getPreferredSafeStorage().removeItem(SESSION_KEY);
 }

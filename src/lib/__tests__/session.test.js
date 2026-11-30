@@ -1,10 +1,17 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import { resetMemoryStorage } from '../safeStorage';
 import {
   ORGID_KEY,
   SESSION_KEY,
   clearSessionToken,
+  consumeReturnTo,
   getOrgid,
+  getSessionToken,
+  hasCredentials,
+  hasSession,
+  isSafeReturnPath,
   parseSessionFragment,
+  saveReturnTo,
   storeSession,
 } from '../session';
 
@@ -85,6 +92,7 @@ function installOnlySessionStorage() {
 
 afterEach(() => {
   delete globalThis.window;
+  resetMemoryStorage();
 });
 
 describe('session storage', () => {
@@ -113,5 +121,56 @@ describe('session storage', () => {
     const legacy = installOnlySessionStorage();
     storeSession({ session: 'xyz', orgid: '9' });
     expect(legacy.get(SESSION_KEY)).toBe('xyz');
+  });
+
+  it('validates internal return paths and consumes them once', () => {
+    const legacy = installOnlySessionStorage();
+    expect(isSafeReturnPath('/questions')).toBe(true);
+    expect(isSafeReturnPath('/products?id=123')).toBe(true);
+    expect(isSafeReturnPath('//evil.example')).toBe(false);
+    expect(isSafeReturnPath('/\\evil.example')).toBe(false);
+    expect(isSafeReturnPath('/\t/evil.example')).toBe(false);
+    expect(isSafeReturnPath('/\n/evil.example')).toBe(false);
+    expect(isSafeReturnPath('https://evil.example')).toBe(false);
+    expect(isSafeReturnPath('/install')).toBe(false);
+    expect(isSafeReturnPath('/install/login')).toBe(false);
+
+    saveReturnTo('//evil.example');
+    expect(consumeReturnTo()).toBeNull();
+
+    // Even if sessionStorage is tampered directly, consumeReturnTo filters and wipes it.
+    legacy.set('faq_return_to', '/\t/evil.example');
+    expect(consumeReturnTo()).toBeNull();
+    expect(legacy.has('faq_return_to')).toBe(false);
+
+    saveReturnTo('/questions?tab=pending');
+    expect(consumeReturnTo()).toBe('/questions?tab=pending');
+    expect(consumeReturnTo()).toBeNull();
+  });
+
+  it('tracks session presence, clears orgid when omitted, and detects embedded credentials safely', () => {
+    installStorage();
+    expect(hasSession()).toBe(false);
+    expect(getSessionToken()).toBeNull();
+    expect(hasCredentials()).toBe(false);
+
+    storeSession({ session: 'tok.1', orgid: '99' });
+    expect(hasSession()).toBe(true);
+    expect(getSessionToken()).toBe('tok.1');
+    expect(hasCredentials()).toBe(true);
+
+    storeSession({ session: 'tok.2', orgid: '' });
+    expect(getOrgid()).toBeNull();
+    clearSessionToken();
+    expect(hasSession()).toBe(false);
+
+    // Embedded iframe without local token still reports valid credentials (cross-origin top throws SecurityError).
+    Object.defineProperty(globalThis.window, 'self', { value: {} });
+    Object.defineProperty(globalThis.window, 'top', {
+      get() {
+        throw new Error('SecurityError');
+      },
+    });
+    expect(hasCredentials()).toBe(true);
   });
 });

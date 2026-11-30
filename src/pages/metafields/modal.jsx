@@ -34,12 +34,22 @@ const ModalMetafields = ({
   // The editor mounts only once the open effect seeded the form, so a session never starts
   // from the previous question's content or from a stale TinyMCE instance.
   const [editorState, setEditorState] = useState({ ready: false, seed: '' });
+  const [editorSession, setEditorSession] = useState(0);
+  const [prevMode, setPrevMode] = useState('');
   const editorBootstrappedRef = useRef(false);
+  const prevOpenRef = useRef(false);
   const initialValuesRef = useRef(null);
   const storedAnswerRef = useRef('');
+  const liveAnswerRef = useRef('');
   if (initialValuesRef.current === null) initialValuesRef.current = faqFormValues(null);
   const compact = useCompactViewport();
   const editorMode = compact ? 'compact' : 'wide';
+  if (prevMode && prevMode !== editorMode) {
+    setPrevMode(editorMode);
+    if (open) setEditorState((current) => ({ ...current, seed: liveAnswerRef.current }));
+  } else if (!prevMode) {
+    setPrevMode(editorMode);
+  }
   const createFaqMutation = useCreateFaq();
   const updateFaqMutation = useUpdateFaq();
   const submitting = createFaqMutation.isPending || updateFaqMutation.isPending;
@@ -59,28 +69,24 @@ const ModalMetafields = ({
   }, [entries]);
 
   useEffect(() => {
+    const justOpened = open && !prevOpenRef.current;
+    prevOpenRef.current = open;
     if (!open) return;
+    if (justOpened) setEditorSession((n) => n + 1);
     const initial = faqFormValues(editing);
     initialValuesRef.current = initial;
     storedAnswerRef.current = initial.answer;
+    liveAnswerRef.current = initial.answer;
     form.setFieldsValue(initial);
     setDirty(false);
     editorBootstrappedRef.current = false;
     setEditorState({ ready: true, seed: initial.answer });
   }, [open, editing, form]);
 
-  // A width/height flip remounts the editor; hand it the answer typed so far.
-  useEffect(() => {
-    if (!open) return;
-    setEditorState((current) => {
-      const seed = String(form.getFieldValue('answer') ?? '');
-      return current.seed === seed ? current : { ...current, seed };
-    });
-  }, [open, editorMode, form]);
-
   const syncDirty = (values) => setDirty(isFaqFormDirty(initialValuesRef.current, values));
 
   const handleEditorReady = (content) => {
+    liveAnswerRef.current = content;
     if (editorBootstrappedRef.current) return;
     editorBootstrappedRef.current = true;
     const baseline = faqEditorBaseline(initialValuesRef.current, content);
@@ -193,19 +199,23 @@ const ModalMetafields = ({
           name='question'
           rules={[
             { required: true, message: 'Vui lòng nhập nội dung câu hỏi!' },
-            { min: 5, message: 'Câu hỏi không được ngắn hơn 5 ký tự!' },
-            { max: 100, message: 'Câu hỏi không được vượt quá 100 ký tự!' },
+            {
+              validator: (_rule, value) => {
+                const len = String(value ?? '').trim().length;
+                if (len < 3) return Promise.reject(new Error('Câu hỏi không được ngắn hơn 3 ký tự!'));
+                if (len > 500) return Promise.reject(new Error('Câu hỏi không được vượt quá 500 ký tự!'));
+                return Promise.resolve();
+              },
+            },
           ]}
         >
-          <Input placeholder='Nhập câu hỏi...' required />
+          <Input placeholder='Nhập câu hỏi...' maxLength={500} required />
         </Form.Item>
         <Form.Item
-          label='Phân loại câu hỏi'
+          label='Phân loại câu hỏi (không bắt buộc)'
           name='categories'
           rules={[
-            { required: true, message: 'Vui lòng nhập phân loại câu hỏi!' },
-            { min: 5, message: 'Phân loại không được ngắn hơn 5 ký tự!' },
-            { max: 100, message: 'Phân loại không được vượt quá 100 ký tự!' },
+            { max: 200, message: 'Phân loại không được vượt quá 200 ký tự!' },
           ]}
           extra={
             categorySuggestions.length > 0
@@ -214,6 +224,7 @@ const ModalMetafields = ({
           }
         >
           <AutoComplete
+            maxLength={200}
             placeholder={
               categorySuggestions.length > 0
                 ? 'Nhập phân loại hoặc chọn từ danh sách gợi ý...'
@@ -246,12 +257,13 @@ const ModalMetafields = ({
           >
             {editorState.ready ? (
               <TinyEditor
-                key={`${editing?.id ?? 'new'}:${editorMode}`}
+                key={`${editorSession}:${editing?.id ?? 'new'}:${editorMode}`}
                 initialValue={editorState.seed}
                 height={editorHeight}
                 compact={compact}
                 onReady={handleEditorReady}
                 onEditorChange={(content) => {
+                  liveAnswerRef.current = content;
                   form.setFieldsValue({ answer: content });
                   syncDirty(form.getFieldsValue(true));
                 }}

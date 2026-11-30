@@ -1,5 +1,5 @@
 export const TRIAL_EXPIRED_MESSAGE =
-  "Hết hạn dùng thử. Vui lòng liên hệ F1GENZ để kích hoạt.";
+  "Gói dùng thử đã hết hạn. Vui lòng chọn hoặc gia hạn gói trong Haravan Admin để tiếp tục chỉnh sửa FAQ.";
 
 export const SESSION_EXPIRED_MESSAGE =
   "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.";

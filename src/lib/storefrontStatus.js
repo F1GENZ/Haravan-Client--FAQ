@@ -17,7 +17,7 @@ const versionOf = (value) => {
  * `latestVersion` is always present on a successful read; a missing one means the read
  * could not be compared, so the action stays a secondary reinstall.
  */
-export function snippetStatusView({ installed, version, latestVersion, themeName } = {}) {
+export function snippetStatusView({ installed, version, latestVersion, themeName, orgsubMatch = true } = {}) {
   const theme = themeDisplayName(themeName);
   const onTheme = theme ? ` trên theme ${theme}` : "";
   const current = versionOf(version);
@@ -29,6 +29,15 @@ export function snippetStatusView({ installed, version, latestVersion, themeName
       actionLabel: "Cài vào theme",
       actionType: "primary",
       sentence: `Snippet chưa được cài${onTheme}.`,
+    };
+  }
+
+  if (orgsubMatch === false) {
+    return {
+      needsUpdate: true,
+      actionLabel: "Cập nhật",
+      actionType: "primary",
+      sentence: `Snippet trên theme${theme ? ` ${theme}` : ""} chưa khớp cấu hình cửa hàng hiện tại, hãy cập nhật lại.`,
     };
   }
 

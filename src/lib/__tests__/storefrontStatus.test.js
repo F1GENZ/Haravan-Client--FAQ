@@ -64,4 +64,17 @@ describe('snippetStatusView', () => {
   it('handles an empty status payload', () => {
     expect(snippetStatusView().actionLabel).toBe('Cài vào theme');
   });
+
+  it('requests update when installed snippet belongs to another shop or lacks orgsub', () => {
+    const view = snippetStatusView({
+      installed: true,
+      version: '13',
+      latestVersion: '13',
+      themeName: 'Sartor',
+      orgsubMatch: false,
+    });
+    expect(view.needsUpdate).toBe(true);
+    expect(view.actionLabel).toBe('Cập nhật');
+    expect(view.actionType).toBe('primary');
+  });
 });

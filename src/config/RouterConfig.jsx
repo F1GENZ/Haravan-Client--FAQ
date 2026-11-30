@@ -9,6 +9,7 @@ const Storefront = lazy(() => import("../pages/storefront/index"));
 const Questions = lazy(() => import("../pages/questions/index"));
 const Contact = lazy(() => import("../pages/contact/index"));
 const AiStats = lazy(() => import("../pages/ai-stats/index"));
+const NotFound = lazy(() => import("../pages/not-found/index"));
 
 export const routes = [
   {
@@ -72,12 +73,6 @@ export const routes = [
     page: <Contact />,
   },
   {
-    path: "*",
-    layout: true,
-    isPrivate: false,
-    page: <Metafields />,
-  },
-  {
     path: "/install/login",
     layout: false,
     isPrivate: false,
@@ -88,5 +83,11 @@ export const routes = [
     layout: false,
     isPrivate: false,
     page: <GrandService />,
+  },
+  {
+    path: "*",
+    layout: true,
+    isPrivate: false,
+    page: <NotFound />,
   },
 ];

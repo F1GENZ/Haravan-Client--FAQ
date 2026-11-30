@@ -19,11 +19,11 @@ import {
   MinusCircleOutlined,
   QuestionOutlined,
 } from '@ant-design/icons';
+import { toResultError } from '../../common/apiResult';
 import { useDismissQuestion, useQuestionAlertStatus, useQuestions } from '../../common/QuestionServices';
 import { useCanWrite } from '../../common/TrialService';
 import { hasCredentials } from '../../lib/session';
-import { TRIAL_EXPIRED_MESSAGE } from '../../lib/messages';
-import { ownerFaqPath, ownerLabel, timeAgo } from '../../lib/questions';
+import { ownerFaqPath, ownerLabel, safePageUrl, timeAgo } from '../../lib/questions';
 import PageHeader from '../../components/page-header';
 import LoginRequired from '../../components/login-required';
 import AnswerModal from './answer-modal';
@@ -65,6 +65,7 @@ const QuestionsPage = () => {
   const renderActions = (question) => {
     if (question.state !== 'pending') {
       const faqPath = ownerFaqPath(question);
+      const pageUrl = safePageUrl(question.page_url);
       return (
         <Flex gap={8} wrap='wrap'>
           {faqPath ? (
@@ -72,8 +73,8 @@ const QuestionsPage = () => {
               Mở FAQ của trang này
             </Button>
           ) : null}
-          {question.page_url ? (
-            <Link href={question.page_url} target='_blank' rel='noopener noreferrer'>
+          {pageUrl ? (
+            <Link href={pageUrl} target='_blank' rel='noopener noreferrer'>
               Xem trang gốc
             </Link>
           ) : null}
@@ -96,6 +97,7 @@ const QuestionsPage = () => {
           description='Câu hỏi sẽ chuyển sang mục “Đã bỏ qua” và không hiển thị trên website.'
           okText='Bỏ qua'
           cancelText='Hủy'
+          disabled={!canWrite || dismissMutation.isPending}
           onConfirm={() => dismissMutation.mutate(question.id)}
         >
           <Button size='small' disabled={!canWrite || dismissMutation.isPending}>
@@ -139,10 +141,6 @@ const QuestionsPage = () => {
         )
       ) : null}
 
-      {!canWrite ? (
-        <Alert type='warning' showIcon message={TRIAL_EXPIRED_MESSAGE} style={{ marginBottom: 16 }} />
-      ) : null}
-
       <Card styles={{ body: { padding: 20 } }}>
         <Flex justify='space-between' align='center' wrap='wrap' gap={12} style={{ marginBottom: 16 }}>
           <Segmented
@@ -165,7 +163,7 @@ const QuestionsPage = () => {
             type='error'
             showIcon
             message='Không tải được danh sách câu hỏi.'
-            description={error?.response?.data?.errorMessage ?? 'Vui lòng thử lại.'}
+            description={toResultError(error).errorMessage}
           />
         ) : questions.length === 0 ? (
           <Empty

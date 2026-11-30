@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { Spin } from "antd";
 import { useNavigate } from "react-router-dom";
-import { parseSessionFragment, storeSession } from "../../../lib/session";
+import { consumeReturnTo, parseSessionFragment, storeSession } from "../../../lib/session";
 
 const GrandService = () => {
   const navigate = useNavigate();
@@ -19,7 +19,7 @@ const GrandService = () => {
       "",
       `${window.location.pathname}${window.location.search}`
     );
-    navigate("/", { replace: true });
+    navigate(consumeReturnTo() || "/", { replace: true });
   }, [navigate]);
 
   return <Spin size="large" fullscreen />;

@@ -15,6 +15,7 @@ import {
   Space,
   Spin,
   Tag,
+  Tooltip,
   Typography,
 } from 'antd';
 import {
@@ -31,6 +32,7 @@ import {
 } from '@ant-design/icons';
 import { useQueryClient } from '@tanstack/react-query';
 import {
+  compactFaqs,
   deleteFaq,
   useCreateFaq,
   useDeleteFaq,
@@ -47,6 +49,7 @@ import {
   buildDuplicatePayload,
   DEFAULT_CATEGORY,
   groupFaqs,
+  MAX_FAQ_POSITION,
   nextFaqPosition,
 } from '../../lib/faq';
 import {
@@ -144,6 +147,8 @@ const Metafields = () => {
   const aiButtonRef = useRef(null);
 
   const targetKey = `${resourceType}:${objectid}`;
+  const activeTargetRef = useRef(targetKey);
+  activeTargetRef.current = targetKey;
 
   useEffect(() => {
     latestEntriesRef.current = entries;
@@ -191,6 +196,7 @@ const Metafields = () => {
   }, [selectableRows]);
 
   const nextPosition = useMemo(() => nextFaqPosition(entries), [entries]);
+  const atPositionCap = nextPosition > MAX_FAQ_POSITION;
   const hasPending = hasPendingFaq(entries);
   const needsLookup = resourceType !== 'shop' && hasTarget && !resourceTitle;
   const { data: lookedUp } = useResourceLookup(resourceType, objectid, { enabled: needsLookup });
@@ -205,7 +211,7 @@ const Metafields = () => {
     : null;
 
   const openCreate = () => {
-    if (isBulkLocked()) return;
+    if (isBulkLocked() || atPositionCap) return;
     setEditing(null);
     setIsModalOpen(true);
   };
@@ -217,7 +223,7 @@ const Metafields = () => {
   };
 
   const handleDuplicate = (entry) => {
-    if (isBulkLocked()) return;
+    if (isBulkLocked() || atPositionCap || createFaqMutation.isPending) return;
     const payload = buildDuplicatePayload(
       { ...entry, type: resourceType, objectid },
       nextPosition
@@ -266,6 +272,9 @@ const Metafields = () => {
 
   const runBulk = async (action) => {
     if (!canWrite || isBulkLocked()) return;
+    const runTargetKey = targetKey;
+    const runType = resourceType;
+    const runObjectId = objectid || '0';
     const plan = planBulkAction(action, entries, selectedIds);
     if (plan.runnable.length === 0) {
       setBulk({
@@ -281,26 +290,33 @@ const Metafields = () => {
     let processed = 0;
     let skipped = plan.skipped.length;
     let stopped = false;
+    let compactedLast = false;
 
     if (!tryAcquireBulkLock()) return;
     setBulk({ ...EMPTY_BULK, action, total: plan.runnable.length });
 
     try {
-      for (const entry of plan.runnable) {
-        // Re-read the row before writing: an edit or a reorder may have landed since the plan was built.
-        const latest = latestEntriesRef.current.find(
-          (item) => String(item.id) === String(entry.id)
-        );
+      for (let i = 0; i < plan.runnable.length; i += 1) {
+        const entry = plan.runnable[i];
+        const isLast = i === plan.runnable.length - 1;
+        // Re-read the row from the current target only; if the user navigated elsewhere mid-run,
+        // continue acting on the planned entries rather than skipping the remainder of the batch.
+        const latest =
+          activeTargetRef.current === runTargetKey
+            ? latestEntriesRef.current.find((item) => String(item.id) === String(entry.id))
+            : entry;
         if (!latest || latest.pending === true) {
           skipped += 1;
         } else {
           try {
             await deleteFaq({
-              type: resourceType,
-              objectid: objectid || '0',
+              type: runType,
+              objectid: runObjectId,
               metafieldid: latest.id,
+              compact: isLast,
             });
             succeeded.push(String(latest.id));
+            if (isLast) compactedLast = true;
           } catch (bulkError) {
             const result = toResultError(bulkError);
             failures.push({
@@ -315,33 +331,40 @@ const Metafields = () => {
         }
 
         processed += 1;
-        setBulk((current) => ({
-          ...current,
-          processed,
-          failures: [...failures],
-        }));
+        if (activeTargetRef.current === runTargetKey) {
+          setBulk((current) => ({
+            ...current,
+            processed,
+            failures: [...failures],
+          }));
+        }
         if (stopped) break;
+      }
+      if (action === BULK_ACTIONS.delete && succeeded.length > 0 && !compactedLast && !stopped) {
+        await compactFaqs({ type: runType, objectid: runObjectId }).catch(() => undefined);
       }
     } finally {
       releaseBulkLock();
 
-      if (action === BULK_ACTIONS.delete && succeeded.length > 0) {
-        const removed = new Set(succeeded);
-        setSelectedIds((current) => current.filter((id) => !removed.has(String(id))));
-      }
+      if (activeTargetRef.current === runTargetKey) {
+        if (action === BULK_ACTIONS.delete && succeeded.length > 0) {
+          const removed = new Set(succeeded);
+          setSelectedIds((current) => current.filter((id) => !removed.has(String(id))));
+        }
 
-      setBulk({
-        action,
-        processed,
-        total: plan.runnable.length,
-        failures,
-        result: describeBulkResult({
-          succeeded: succeeded.length,
+        setBulk({
+          action,
+          processed,
+          total: plan.runnable.length,
           failures,
-          skipped,
-          stopped,
-        }),
-      });
+          result: describeBulkResult({
+            succeeded: succeeded.length,
+            failures,
+            skipped,
+            stopped,
+          }),
+        });
+      }
 
       queryClient.invalidateQueries({ queryKey: ['faqs'] });
     }
@@ -441,18 +464,20 @@ const Metafields = () => {
                   ref={aiButtonRef}
                   icon={<BulbOutlined />}
                   onClick={() => setIsAiOpen(true)}
-                  disabled={busy}
+                  disabled={!canWrite || busy}
                 >
                   Gợi ý bằng AI
                 </Button>
-                <Button
-                  type='primary'
-                  icon={<PlusOutlined />}
-                  onClick={openCreate}
-                  disabled={!canWrite || busy}
-                >
-                  Thêm câu hỏi mới
-                </Button>
+                <Tooltip title={atPositionCap ? `Đã đạt giới hạn ${MAX_FAQ_POSITION} vị trí hiển thị.` : undefined}>
+                  <Button
+                    type='primary'
+                    icon={<PlusOutlined />}
+                    onClick={openCreate}
+                    disabled={!canWrite || busy || atPositionCap}
+                  >
+                    Thêm câu hỏi mới
+                  </Button>
+                </Tooltip>
               </>
             )}
           </Space>
@@ -698,14 +723,17 @@ const Metafields = () => {
                               Đang chờ đồng bộ
                             </Tag>
                           ) : null}
-                          <Button
-                            type='text'
-                            icon={<CopyOutlined />}
-                            onClick={() => handleDuplicate(item)}
-                            disabled={!canWrite || busy}
-                          >
-                            Nhân bản
-                          </Button>
+                          <Tooltip title={atPositionCap ? `Đã đạt giới hạn ${MAX_FAQ_POSITION} vị trí hiển thị.` : undefined}>
+                            <Button
+                              type='text'
+                              icon={<CopyOutlined />}
+                              loading={createFaqMutation.isPending}
+                              onClick={() => handleDuplicate(item)}
+                              disabled={!canWrite || busy || atPositionCap || createFaqMutation.isPending}
+                            >
+                              Nhân bản
+                            </Button>
+                          </Tooltip>
                           <Button
                             type='text'
                             icon={<EditOutlined />}
@@ -757,6 +785,7 @@ const Metafields = () => {
       />
 
       <CsvImportModal
+        key={targetKey}
         open={isCsvOpen}
         onClose={() => setIsCsvOpen(false)}
         type={resourceType}

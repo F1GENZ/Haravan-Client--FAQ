@@ -1,4 +1,5 @@
 import createApp, { actions } from '@haravan/app-sdk';
+import { safeSessionStorage } from './safeStorage';
 
 let appInstance = null;
 let currentAppShop = null;
@@ -22,10 +23,10 @@ export function getShopFromUrl() {
   const params = new URLSearchParams(window.location.search);
   const urlShop = params.get('shop');
   if (urlShop) {
-    sessionStorage.setItem('hrv_shop', urlShop);
+    safeSessionStorage.setItem('hrv_shop', urlShop);
     return urlShop;
   }
-  const storedShop = sessionStorage.getItem('hrv_shop');
+  const storedShop = safeSessionStorage.getItem('hrv_shop');
   if (storedShop) return storedShop;
 
   if (typeof document !== 'undefined' && document.referrer) {
@@ -45,10 +46,10 @@ export function getOrgidFromUrl() {
   const params = new URLSearchParams(window.location.search);
   const urlOrgid = params.get('orgid');
   if (urlOrgid) {
-    sessionStorage.setItem('hrv_orgid', urlOrgid);
+    safeSessionStorage.setItem('hrv_orgid', urlOrgid);
     return urlOrgid;
   }
-  return sessionStorage.getItem('hrv_orgid') || '';
+  return safeSessionStorage.getItem('hrv_orgid') || '';
 }
 
 /**
@@ -92,6 +93,17 @@ const inFlightTokens = new Map();
 export function resetSessionTokenCache() {
   cachedTokens.clear();
   inFlightTokens.clear();
+}
+
+export function invalidateCachedSessionToken(failedToken) {
+  if (!failedToken) {
+    cachedTokens.clear();
+    return;
+  }
+  const normalized = String(failedToken).replace(/^Bearer\s+/i, "").trim();
+  for (const [shop, entry] of cachedTokens.entries()) {
+    if (entry?.token === normalized) cachedTokens.delete(shop);
+  }
 }
 
 function getBoundedSessionToken(app, timeoutMs = 5000) {
@@ -180,6 +192,32 @@ export async function fetchHaravanSessionToken() {
 
   if (cleanShop) inFlightTokens.set(cleanShop, tokenPromise);
   return tokenPromise;
+}
+
+/**
+ * Navigates out of the Haravan Admin iframe for OAuth using App Bridge `Redirect.Action.REMOTE`
+ * first, then falling back to `window.top.location.href`. Returns false if both are blocked so
+ * the caller can display a `<a target="_top">` button instead of trapping the user inside an iframe.
+ */
+export function redirectToRemote(url) {
+  const app = initHaravanApp();
+  if (app) {
+    try {
+      actions.Redirect.create(app).dispatch(actions.Redirect.Action.REMOTE, url);
+      return true;
+    } catch (err) {
+      console.warn('[haravanApp] App Bridge Redirect failed:', err);
+    }
+  }
+  try {
+    if (window.top && window.top !== window.self) {
+      window.top.location.href = url;
+      return true;
+    }
+  } catch {
+    // Top frame navigation blocked by sandbox/cross-origin policy; caller renders manual breakout button.
+  }
+  return false;
 }
 
 export { actions };

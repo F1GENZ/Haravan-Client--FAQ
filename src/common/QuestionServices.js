@@ -3,6 +3,7 @@ import { message } from "antd";
 import httpClient from "../config/AxiosConfig";
 import { hasCredentials } from "../lib/session";
 import { toResult, toResultError } from "./apiResult";
+import { registerCreatedFaq } from "./MetafieldsServices";
 
 const FALLBACK_ERROR = "Có lỗi xảy ra, vui lòng thử lại.";
 
@@ -41,8 +42,13 @@ export function useQuestionAlertStatus() {
   });
 }
 
-export async function publishQuestion(values) {
-  const response = await httpClient.post("/api/questions/publish", values);
+export async function publishQuestion({ id, question, answer, categories }) {
+  const response = await httpClient.post("/api/questions/publish", {
+    id,
+    question,
+    answer,
+    categories,
+  });
   return toResult(response).data;
 }
 
@@ -82,6 +88,10 @@ function useQuestionErrorHandler() {
     if (result.status === 402) {
       queryClient.invalidateQueries({ queryKey: ["trial"] });
     }
+    if (result.status === 409 || result.status === 404) {
+      queryClient.invalidateQueries({ queryKey: ["questions"] });
+      queryClient.invalidateQueries({ queryKey: ["question-count"] });
+    }
     message.error(result.errorMessage || FALLBACK_ERROR);
   };
 }
@@ -91,7 +101,20 @@ export function usePublishQuestion() {
   const handleError = useQuestionErrorHandler();
   return useMutation({
     mutationFn: publishQuestion,
-    onSuccess: () => {
+    onSuccess: (data, variables) => {
+      if (data?.metafield && variables?.ownerType) {
+        registerCreatedFaq(
+          queryClient,
+          {
+            type: variables.ownerType,
+            objectid: variables.ownerId,
+            question: variables.question,
+            answer: variables.answer,
+            categories: variables.categories,
+          },
+          data.metafield
+        );
+      }
       queryClient.invalidateQueries({ queryKey: ["questions"] });
       queryClient.invalidateQueries({ queryKey: ["question-count"] });
       queryClient.invalidateQueries({ queryKey: ["faqs"] });

@@ -19,6 +19,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { createFaq, registerCreatedFaq } from '../../common/MetafieldsServices';
 import { useAiQuota, useAiSuggest } from '../../common/AiServices';
 import { toResultError } from '../../common/apiResult';
+import { isBulkLocked, releaseBulkLock, tryAcquireBulkLock } from '../../lib/bulkLock';
 import { bulkCreatePositions, MAX_FAQ_POSITION } from '../../lib/faq';
 import {
   selectedSuggestionDrafts,
@@ -121,7 +122,7 @@ const AiSuggestModal = ({ open, onClose, type, objectid, entries, canWrite, retu
   };
 
   const handleGenerate = async () => {
-    if (generating || saving) return;
+    if (!canWrite || generating || saving) return;
     setRunError('');
     setSavedCount(0);
     setSaveFailures([]);
@@ -138,7 +139,7 @@ const AiSuggestModal = ({ open, onClose, type, objectid, entries, canWrite, retu
   };
 
   const handleSave = async () => {
-    if (!canSave) return;
+    if (!canSave || isBulkLocked() || !tryAcquireBulkLock()) return;
 
     const items = selectedDrafts;
     const positions = bulkCreatePositions(entries, items.length);
@@ -151,55 +152,59 @@ const AiSuggestModal = ({ open, onClose, type, objectid, entries, canWrite, retu
     setSavedCount(0);
     setProgress({ processed: items.length - importableItems.length, total: items.length });
 
-    // Drafts past the API position cap are rejected upfront instead of one rejected request each.
-    items.slice(positions.length).forEach((draft) => {
-      failures.push({
-        question: draft.question,
-        message: `Bỏ qua: vượt quá giới hạn ${MAX_FAQ_POSITION} vị trí hiển thị.`,
-      });
-    });
-    let processed = items.length - importableItems.length;
-
-    for (let index = 0; index < importableItems.length; index += 1) {
-      const draft = importableItems[index];
-      const payload = suggestionToPayload({
-        type,
-        objectid,
-        draft,
-        position: positions[index],
-      });
-
-      try {
-        const metafield = await createFaq(payload);
-        registerCreatedFaq(queryClient, payload, metafield);
-        saved.add(draft.id);
-      } catch (error) {
-        const result = toResultError(error);
+    try {
+      // Drafts past the API position cap are rejected upfront instead of one rejected request each.
+      items.slice(positions.length).forEach((draft) => {
         failures.push({
           question: draft.question,
-          message: result.errorMessage || 'Không lưu được câu hỏi.',
+          message: `Bỏ qua: vượt quá giới hạn ${MAX_FAQ_POSITION} vị trí hiển thị.`,
         });
-        if (result.status === 402) {
-          queryClient.invalidateQueries({ queryKey: ['trial'] });
+      });
+      let processed = items.length - importableItems.length;
+
+      for (let index = 0; index < importableItems.length; index += 1) {
+        const draft = importableItems[index];
+        const payload = suggestionToPayload({
+          type,
+          objectid,
+          draft,
+          position: positions[index],
+        });
+
+        try {
+          const metafield = await createFaq(payload);
+          registerCreatedFaq(queryClient, payload, metafield);
+          saved.add(draft.id);
+        } catch (error) {
+          const result = toResultError(error);
+          failures.push({
+            question: draft.question,
+            message: result.errorMessage || 'Không lưu được câu hỏi.',
+          });
+          if (result.status === 402) {
+            queryClient.invalidateQueries({ queryKey: ['trial'] });
+          }
+          processed += 1;
+          setProgress({ processed, total: items.length });
+          if (result.status === 402) break;
+          continue;
         }
+
         processed += 1;
         setProgress({ processed, total: items.length });
-        if (result.status === 402) break;
-        continue;
       }
 
-      processed += 1;
-      setProgress({ processed, total: items.length });
-    }
+      setDrafts((current) => current.filter((draft) => !saved.has(draft.id)));
+      setSaveFailures(failures);
+      setSavedCount(saved.size);
+      queryClient.invalidateQueries({ queryKey: ['faqs'] });
 
-    setDrafts((current) => current.filter((draft) => !saved.has(draft.id)));
-    setSaveFailures(failures);
-    setSavedCount(saved.size);
-    setSaving(false);
-    queryClient.invalidateQueries({ queryKey: ['faqs'] });
-
-    if (saved.size > 0) {
-      message.success(`Đã thêm ${saved.size} câu hỏi.`);
+      if (saved.size > 0) {
+        message.success(`Đã thêm ${saved.size} câu hỏi.`);
+      }
+    } finally {
+      releaseBulkLock();
+      setSaving(false);
     }
   };
 
@@ -219,6 +224,7 @@ const AiSuggestModal = ({ open, onClose, type, objectid, entries, canWrite, retu
       width={960}
       title='Gợi ý câu hỏi bằng AI'
       onCancel={handleClose}
+      maskClosable={!saving && !generating}
       afterClose={() => returnFocusRef?.current?.focus?.()}
       focusTriggerAfterClose={false}
       centered
@@ -238,7 +244,7 @@ const AiSuggestModal = ({ open, onClose, type, objectid, entries, canWrite, retu
                 <Button
                   icon={<BulbOutlined />}
                   loading={generating}
-                  disabled={saving}
+                  disabled={!canWrite || saving}
                   onClick={handleGenerate}
                 >
                   Tạo lại gợi ý
@@ -259,7 +265,7 @@ const AiSuggestModal = ({ open, onClose, type, objectid, entries, canWrite, retu
                 type='primary'
                 icon={<BulbOutlined />}
                 loading={generating}
-                disabled={saving}
+                disabled={!canWrite || saving}
                 onClick={handleGenerate}
               >
                 Tạo gợi ý
@@ -295,8 +301,7 @@ const AiSuggestModal = ({ open, onClose, type, objectid, entries, canWrite, retu
           <Alert
             type='warning'
             showIcon
-            message='Bạn cần kích hoạt ứng dụng để lưu câu hỏi.'
-            description='Vẫn tạo được gợi ý, nhưng chỉ lưu được khi ứng dụng đã kích hoạt.'
+            message='Bạn cần kích hoạt ứng dụng để tạo gợi ý AI và lưu câu hỏi.'
           />
         )}
 

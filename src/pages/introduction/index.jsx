@@ -62,7 +62,7 @@ const FEATURES = [
   {
     icon: <CloudUploadOutlined style={{ color: '#eb2f96', fontSize: 18 }} />,
     title: 'Cài lên website một chạm',
-    text: 'Ứng dụng tự ghi snippet vào theme đang xuất bản; FAQ hiển thị dạng mở rộng/thu gọn, không cần JavaScript.',
+    text: 'Ứng dụng tự ghi snippet vào theme đang xuất bản; danh sách FAQ hiển thị dạng mở rộng/thu gọn nhẹ nhàng bằng HTML thuần, kèm khung hỏi đáp trực tiếp cho khách.',
   },
   {
     icon: <SearchOutlined style={{ color: '#2f54eb', fontSize: 18 }} />,

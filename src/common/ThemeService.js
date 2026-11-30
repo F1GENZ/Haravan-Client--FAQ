@@ -25,19 +25,6 @@ function useThemeWriteErrorHandler(fallback) {
   };
 }
 
-export function useSnippetStatus(themeId) {
-  return useQuery({
-    queryKey: [...SNIPPET_QUERY_KEY, themeId ?? null],
-    queryFn: async () => {
-      const response = await httpClient.get("/api/theme/snippet" + (themeId ? `?theme_id=${themeId}` : ""));
-      return toResult(response).data;
-    },
-    enabled: hasCredentials(),
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
-}
-
 export function useInstallSnippet() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -45,9 +32,10 @@ export function useInstallSnippet() {
       const response = await httpClient.post("/api/theme/snippet", themeId ? { theme_id: themeId } : {});
       return toResult(response).data;
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: SNIPPET_QUERY_KEY });
-      message.success("Đã cài snippet vào theme đang xuất bản.");
+    onSuccess: (data) => {
+      invalidateThemeWriteQueries(queryClient);
+      const name = data?.theme_name;
+      message.success(name ? `Đã cài snippet vào theme "${name}".` : "Đã cài snippet vào theme.");
     },
     onError: (error) => {
       const result = toResultError(error);
@@ -59,14 +47,14 @@ export function useInstallSnippet() {
   });
 }
 
-export function useThemeTemplates(themeId) {
+export function useThemeTemplates(themeId, options = {}) {
   return useQuery({
     queryKey: [...TEMPLATES_QUERY_KEY, themeId ?? null],
     queryFn: async () => {
       const response = await httpClient.get("/api/theme/templates" + (themeId ? `?theme_id=${themeId}` : ""));
       return toResult(response).data;
     },
-    enabled: hasCredentials(),
+    enabled: (options.enabled ?? true) && hasCredentials(),
     retry: false,
     refetchOnWindowFocus: false,
   });

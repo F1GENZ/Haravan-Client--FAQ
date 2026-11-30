@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { Alert, Card, Col, Empty, Flex, Row, Spin, Statistic, Table, Tag, Typography } from 'antd';
+import { toResultError } from '../../common/apiResult';
 import { useAiAnswerStats } from '../../common/AiServices';
 import { formatDay, OUTCOME_LABELS, pivotAnswerStats, sumPeriod } from '../../lib/aiStats';
 import { hasCredentials } from '../../lib/session';
@@ -71,12 +72,6 @@ const AiStatsPage = () => {
       render: percent,
     },
     {
-      title: 'Neurons',
-      dataIndex: 'neurons',
-      key: 'neurons',
-      render: (value) => (value ? value.toFixed(1) : '0'),
-    },
-    {
       title: 'Thời gian trung bình',
       dataIndex: 'avgMs',
       key: 'avgMs',
@@ -122,7 +117,7 @@ const AiStatsPage = () => {
           type='error'
           showIcon
           message='Không tải được thống kê AI.'
-          description={error?.response?.data?.errorMessage ?? 'Vui lòng thử lại.'}
+          description={toResultError(error).errorMessage}
         />
       ) : days.length === 0 ? (
         <Card>
@@ -163,14 +158,22 @@ const AiStatsPage = () => {
           <Card title='Theo kết quả xử lý' styles={{ body: { padding: 20 } }}>
             <Flex gap={8} wrap='wrap'>
               {outcomeRows.map((row) => (
-                <Tag key={row.outcome} color={row.outcome === 'ok' || row.outcome === 'cache_hit' ? 'blue' : row.outcome === 'answer-null' ? 'orange' : 'default'}>
+                <Tag
+                  key={row.outcome}
+                  color={
+                    row.outcome === 'ok' || row.outcome === 'cache_hit'
+                      ? 'blue'
+                      : row.outcome === 'answer-null' || row.outcome === 'empty-corpus'
+                        ? 'orange'
+                        : 'default'
+                  }
+                >
                   {OUTCOME_LABELS[row.outcome] ?? row.outcome}: {row.count}
-                  {row.neurons ? ` · ${row.neurons.toFixed(1)} neurons` : ''}
                 </Tag>
               ))}
             </Flex>
             <Text type='secondary' style={{ display: 'block', marginTop: 12, fontSize: 12 }}>
-              “Chuyển shop” là lượt khách nhận answered:false và biểu mẫu tiếp tục gửi câu hỏi vào hàng chờ. Bot, shop chưa cài hoặc đã gỡ app không tính vào tỉ lệ trả lời.
+              “Chuyển shop xử lý” là lượt AI chưa đủ căn cứ để trả lời trực tiếp và biểu mẫu tự động gửi câu hỏi vào hàng chờ của shop. Bot, shop chưa cài hoặc đã gỡ app không tính vào tỉ lệ trả lời.
             </Text>
           </Card>
         </Flex>

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Flex, Form, Input, Modal, Spin, Typography, message } from 'antd';
 import { usePublishQuestion } from '../../common/QuestionServices';
 import { hasAnswerText, ownerLabel, timeAgo } from '../../lib/questions';
@@ -11,13 +11,28 @@ const { Text } = Typography;
 const TinyEditor = lazy(() => import('../../components/editor'));
 
 const MIN_QUESTION_LENGTH = 3;
+const MAX_QUESTION_LENGTH = 500;
+const MAX_CATEGORIES_LENGTH = 200;
 
 const AnswerModal = ({ open, question, onClose }) => {
   const [form] = Form.useForm();
-  const [ready, setReady] = useState(false);
+  const [editorState, setEditorState] = useState({ ready: false, seed: '' });
+  const [editorSession, setEditorSession] = useState(0);
+  const [prevMode, setPrevMode] = useState('');
+  const bootstrappedIdRef = useRef(null);
+  const liveAnswerRef = useRef('');
   const compact = useCompactViewport();
   const editorMode = compact ? 'compact' : 'wide';
+  if (prevMode && prevMode !== editorMode) {
+    setPrevMode(editorMode);
+    if (open) setEditorState((current) => ({ ...current, seed: liveAnswerRef.current }));
+  } else if (!prevMode) {
+    setPrevMode(editorMode);
+  }
   const publishMutation = usePublishQuestion();
+  const busy = publishMutation.isPending;
+  const questionId = question?.id ?? null;
+  const initialQuestionText = question?.question ?? '';
   const editorHeight = editorHeightFor(
     typeof window === 'undefined' ? 0 : window.innerHeight,
     compact
@@ -37,11 +52,20 @@ const AnswerModal = ({ open, question, onClose }) => {
   );
 
   useEffect(() => {
-    if (!open || !question) return;
-    setReady(false);
-    form.setFieldsValue({ question: question.question ?? '', categories: '', answer: '' });
-    setReady(true);
-  }, [open, question, form]);
+    if (!open || !questionId) {
+      bootstrappedIdRef.current = null;
+      liveAnswerRef.current = '';
+      setEditorState({ ready: false, seed: '' });
+      return;
+    }
+    if (bootstrappedIdRef.current !== questionId) {
+      bootstrappedIdRef.current = questionId;
+      liveAnswerRef.current = '';
+      setEditorSession((n) => n + 1);
+      form.setFieldsValue({ question: initialQuestionText, categories: '', answer: '' });
+      setEditorState({ ready: true, seed: '' });
+    }
+  }, [open, questionId, initialQuestionText, form]);
 
   const handleSubmit = async () => {
     let values;
@@ -57,6 +81,8 @@ const AnswerModal = ({ open, question, onClose }) => {
     try {
       await publishMutation.mutateAsync({
         id: question.id,
+        ownerType: question.owner_type,
+        ownerId: question.owner_id,
         question: String(values.question ?? '').trim(),
         answer: values.answer,
         categories: String(values.categories ?? '').trim(),
@@ -71,11 +97,17 @@ const AnswerModal = ({ open, question, onClose }) => {
     <Modal
       title='Trả lời khách hàng'
       open={open}
-      onCancel={onClose}
+      onCancel={() => {
+        if (!busy) onClose();
+      }}
       onOk={handleSubmit}
       okText='Đăng lên FAQ'
       cancelText='Hủy'
-      confirmLoading={publishMutation.isPending}
+      confirmLoading={busy}
+      maskClosable={!busy}
+      closable={!busy}
+      keyboard={!busy}
+      cancelButtonProps={{ disabled: busy }}
       destroyOnHidden
       width={compact ? '94vw' : 720}
     >
@@ -95,17 +127,27 @@ const AnswerModal = ({ open, question, onClose }) => {
               name='question'
               rules={[
                 {
-                  validator: (_rule, value) =>
-                    String(value ?? '').trim().length >= MIN_QUESTION_LENGTH
-                      ? Promise.resolve()
-                      : Promise.reject(new Error('Câu hỏi cần ít nhất 3 ký tự.')),
+                  validator: (_rule, value) => {
+                    const length = String(value ?? '').trim().length;
+                    if (length < MIN_QUESTION_LENGTH) {
+                      return Promise.reject(new Error('Câu hỏi cần ít nhất 3 ký tự.'));
+                    }
+                    if (length > MAX_QUESTION_LENGTH) {
+                      return Promise.reject(new Error(`Câu hỏi tối đa ${MAX_QUESTION_LENGTH} ký tự.`));
+                    }
+                    return Promise.resolve();
+                  },
                 },
               ]}
             >
-              <Input.TextArea rows={3} maxLength={500} showCount />
+              <Input.TextArea rows={3} maxLength={MAX_QUESTION_LENGTH} showCount />
             </Form.Item>
-            <Form.Item label='Nhóm câu hỏi (không bắt buộc)' name='categories'>
-              <Input placeholder='Ví dụ: Vận chuyển' maxLength={80} allowClear />
+            <Form.Item
+              label='Nhóm câu hỏi (không bắt buộc)'
+              name='categories'
+              rules={[{ max: MAX_CATEGORIES_LENGTH, message: `Nhóm câu hỏi tối đa ${MAX_CATEGORIES_LENGTH} ký tự.` }]}
+            >
+              <Input placeholder='Ví dụ: Vận chuyển' maxLength={MAX_CATEGORIES_LENGTH} allowClear />
             </Form.Item>
             <Form.Item label='Câu trả lời' name='answer'>
               <Suspense
@@ -115,14 +157,20 @@ const AnswerModal = ({ open, question, onClose }) => {
                   </Flex>
                 }
               >
-                {ready ? (
+                {editorState.ready ? (
                   <TinyEditor
-                    key={`${question.id}:${editorMode}`}
-                    initialValue=''
+                    key={`${editorSession}:${questionId}:${editorMode}`}
+                    initialValue={editorState.seed}
                     height={editorHeight}
                     compact={compact}
-                    onReady={(content) => form.setFieldsValue({ answer: content })}
-                    onEditorChange={(content) => form.setFieldsValue({ answer: content })}
+                    onReady={(content) => {
+                      liveAnswerRef.current = content;
+                      form.setFieldsValue({ answer: content });
+                    }}
+                    onEditorChange={(content) => {
+                      liveAnswerRef.current = content;
+                      form.setFieldsValue({ answer: content });
+                    }}
                   />
                 ) : (
                   <Flex justify='center' align='center' style={{ height: editorHeight }}>

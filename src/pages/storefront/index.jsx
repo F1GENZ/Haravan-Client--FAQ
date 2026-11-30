@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   Alert,
   Button,
@@ -32,7 +32,6 @@ import {
   useThemeList,
   useRemoveTemplates,
   useRestoreTemplate,
-  useSnippetStatus,
   useThemeTemplates,
 } from '../../common/ThemeService';
 import { toResultError } from '../../common/apiResult';
@@ -82,23 +81,20 @@ const TEMPLATE_ROW_STYLE = {
 };
 
 const Storefront = () => {
-  // undefined targets the published theme; a numeric id installs into any copy for preview testing.
-  const [themeId, setThemeId] = useState(undefined);
+  // undefined resolves to the published main theme until the merchant picks another theme.
+  const [selectedThemeId, setSelectedThemeId] = useState(undefined);
   const themesQuery = useThemeList();
-  const { data, isLoading, isError, error } = useSnippetStatus(themeId);
+  const mainTheme = themesQuery.data?.themes?.find((item) => item.role === 'main');
+  const themeId = selectedThemeId ?? mainTheme?.id;
   const installSnippet = useInstallSnippet();
-  const templatesQuery = useThemeTemplates(themeId);
+  const templatesQuery = useThemeTemplates(themeId, {
+    enabled: hasCredentials() && !themesQuery.isLoading,
+  });
   const insertTemplates = useInsertTemplates();
   const removeTemplates = useRemoveTemplates();
   const restoreTemplate = useRestoreTemplate();
   const canWrite = useCanWrite();
   const screens = Grid.useBreakpoint();
-
-  useEffect(() => {
-    if (themeId !== undefined) return;
-    const main = themesQuery.data?.themes?.find((item) => item.role === 'main');
-    if (main) setThemeId(main.id);
-  }, [themeId, themesQuery.data]);
 
   const themeOptions = (themesQuery.data?.themes ?? []).map((item) => ({
     value: item.id,
@@ -106,7 +102,7 @@ const Storefront = () => {
   }));
 
   const handleThemeChange = (value) => {
-    setThemeId(value);
+    setSelectedThemeId(value);
     setSelectedRowKeys(null);
     setFeedback(null);
   };
@@ -170,7 +166,6 @@ const Storefront = () => {
       {
         onSuccess: (result) => {
           const described = describeRemoveResults(result?.results);
-          setSelectedRowKeys([]);
           setFeedback(described);
           message[described.type](described.summary);
         },
@@ -355,18 +350,27 @@ const Storefront = () => {
     );
   }
 
-  const installed = data?.installed === true;
-  const version = data?.version ?? null;
-  const latestVersion = data?.latest_version ?? null;
+  const snippetInfo = templatesQuery.data?.snippet;
+  const resolvedThemeName =
+    templatesQuery.data?.theme_name ||
+    themesQuery.data?.themes?.find((item) => item.id === themeId)?.name;
+  const isSnippetLoading = themesQuery.isLoading || templatesQuery.isLoading;
+  const isSnippetError = templatesQuery.isError;
+  const snippetError = templatesQuery.error;
+  const installed = snippetInfo?.installed === true;
+  const version = snippetInfo?.version ?? null;
+  const latestVersion = snippetInfo?.latest_version ?? null;
+  const orgsubMatch = snippetInfo?.orgsub_match !== false;
   const snippetView = snippetStatusView({
     installed,
     version,
     latestVersion,
-    themeName: data?.theme_name,
+    themeName: resolvedThemeName,
+    orgsubMatch,
   });
   const autoInsertTheme = themeDisplayName(
     templatesQuery.data?.theme_name,
-    data?.theme_name
+    resolvedThemeName
   );
 
   return (
@@ -378,7 +382,7 @@ const Storefront = () => {
             <Text strong>Theme:</Text>
             <Select
               style={{ minWidth: 280, flex: '0 1 420px' }}
-              placeholder='Đang tải danh sách theme…'
+              placeholder={themesQuery.isLoading ? 'Đang tải danh sách theme…' : 'Chọn theme'}
               loading={themesQuery.isLoading}
               value={themeId}
               options={themeOptions}
@@ -397,14 +401,14 @@ const Storefront = () => {
           </Flex>
         </Card>
         <Card title={cardTitle(<GlobalOutlined style={{ color: '#1677ff' }} />, 'Trạng thái snippet')}>
-          {isLoading ? (
+          {isSnippetLoading ? (
             <Spin />
-          ) : isError ? (
+          ) : isSnippetError ? (
             <Alert
               type='error'
               showIcon
               message='Không tải được trạng thái snippet'
-              description={toResultError(error).errorMessage}
+              description={toResultError(snippetError).errorMessage}
             />
           ) : (
             <Flex vertical gap={16}>
@@ -422,7 +426,7 @@ const Storefront = () => {
 
               <Descriptions column={1} size='small'>
                 <Descriptions.Item label='Theme đang chọn'>
-                  {themeDisplayName(data?.theme_name) || 'Chưa xác định'}
+                  {themeDisplayName(resolvedThemeName) || 'Chưa xác định'}
                 </Descriptions.Item>
                 <Descriptions.Item label='Phiên bản snippet'>
                   {installed ? version || 'Chưa xác định' : '—'}
@@ -476,7 +480,11 @@ const Storefront = () => {
               ) : null}
               {templatesQuery.data?.snippet ? (
                 templatesQuery.data.snippet.installed ? (
-                  <Tag color='green'>Snippet đã cài</Tag>
+                  orgsubMatch ? (
+                    <Tag color='green'>Snippet đã cài</Tag>
+                  ) : (
+                    <Tag color='orange'>Snippet lệch cửa hàng, sẽ cập nhật khi chèn</Tag>
+                  )
                 ) : (
                   <Tag color='orange'>Snippet chưa cài, sẽ cài khi chèn</Tag>
                 )
@@ -611,7 +619,7 @@ const Storefront = () => {
             className='mt-4'
             type='info'
             showIcon
-            message='Snippet hiển thị dạng <details> không cần JavaScript và tự sinh JSON-LD FAQPage cho mọi câu hỏi đang hiển thị.'
+            message='Snippet hiển thị danh sách FAQ gọn nhẹ bằng thẻ <details>, kèm ô tìm kiếm, form đặt câu hỏi có AI tự trả lời và tự sinh JSON-LD FAQPage.'
           />
         </Card>
       </Space>

@@ -5,7 +5,7 @@ import { toFaqEntry } from "./faq";
 export const PENDING_FAQ_TTL_MS = 3 * 60 * 1000;
 
 export function faqPendingKey(type, objectid) {
-  return `${type}:${String(objectid ?? "0")}`;
+  return `${type}:${String(objectid || "0")}`;
 }
 
 export function buildCreatedFaqEntry(values, metafield) {
@@ -22,7 +22,7 @@ export function buildCreatedFaqEntry(values, metafield) {
   return toFaqEntry({
     ...metafield,
     type: values?.type,
-    objectid: String(values?.objectid ?? "0"),
+    objectid: String(values?.objectid || "0"),
     value: hasValue ? metafield.value : JSON.stringify(fallbackValue),
   });
 }

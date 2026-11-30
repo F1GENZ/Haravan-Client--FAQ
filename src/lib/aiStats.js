@@ -6,10 +6,12 @@ export const OUTCOME_LABELS = {
   ok: "AI trả lời (tính phí)",
   cache_hit: "AI trả lời (từ cache)",
   "answer-null": "AI không trả lời được",
+  "empty-corpus": "Chưa có dữ liệu trả lời",
   expired: "Shop hết hạn dùng thử",
   "quota-exhausted": "Hết hạn mức ngày (50 câu)",
   "quota-consume-null": "Hết hạn mức ngày (50 câu)",
   "answerer-threw": "Lỗi hệ thống AI",
+  "haravan-error": "Lỗi kết nối dữ liệu shop",
   "rate-limited": "Bị giới hạn tần suất",
   honeypot: "Bot bị chặn",
   "no-install": "Shop chưa cài app",
@@ -60,6 +62,7 @@ export function pivotAnswerStats(rows) {
         agg.cacheHit += count;
         break;
       case "answer-null":
+      case "empty-corpus":
         agg.answerNull += count;
         break;
       case "expired":
@@ -70,6 +73,7 @@ export function pivotAnswerStats(rows) {
         agg.quotaExhausted += count;
         break;
       case "answerer-threw":
+      case "haravan-error":
         agg.systemError += count;
         break;
       case "rate-limited":

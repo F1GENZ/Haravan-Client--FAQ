@@ -77,11 +77,16 @@ export function nextFaqPosition(entries) {
  * Consecutive positions for a bulk create, truncated at the API cap so rows beyond it fail once,
  * upfront, instead of one rejected request each.
  */
-export function bulkCreatePositions(entries, count) {
+export function bulkCreatePositions(entries, count, reserved = []) {
   const base = nextFaqPosition(entries);
+  const used = new Set(
+    (Array.isArray(reserved) ? reserved : [])
+      .map((value) => Number(value))
+      .filter((value) => Number.isInteger(value) && value >= 1)
+  );
   const positions = [];
-  for (let index = 0; index < count && base + index <= MAX_FAQ_POSITION; index += 1) {
-    positions.push(base + index);
+  for (let candidate = base; candidate <= MAX_FAQ_POSITION && positions.length < count; candidate += 1) {
+    if (!used.has(candidate)) positions.push(candidate);
   }
   return positions;
 }
@@ -123,13 +128,20 @@ export function buildFaqPayload({
   return payload;
 }
 
+const DUPLICATE_SUFFIX = " (bản sao)";
+const MAX_DUPLICATE_QUESTION_LENGTH = 500;
+
 export function buildDuplicatePayload(entry, position, key = createFaqKey()) {
   const value = entry.parsedValue ?? parseFaqValue(entry.value);
+  const base = String(value.question ?? "").trim();
+  const capped = base
+    .slice(0, MAX_DUPLICATE_QUESTION_LENGTH - DUPLICATE_SUFFIX.length)
+    .trimEnd();
   return {
     type: entry.type,
     objectid: String(entry.objectid ?? "0"),
     key,
-    question: `${String(value.question ?? "").trim()} (bản sao)`,
+    question: `${capped}${DUPLICATE_SUFFIX}`,
     answer: value.answer ?? "",
     categories: value.categories ?? "",
     position: normalizePosition(position) ?? 1,

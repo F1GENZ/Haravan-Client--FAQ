@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDay, pivotAnswerStats, sumPeriod } from '../aiStats';
+import { OUTCOME_LABELS, formatDay, pivotAnswerStats, sumPeriod } from '../aiStats';
 
 const row = (day, outcome, count, neurons = 0, ms = 0) => ({ day, outcome, count, neurons, ms });
 
@@ -34,6 +34,23 @@ describe('pivotAnswerStats', () => {
     expect(days[0].answerRate).toBeCloseTo(5 / 9);
     expect(days[0].avgMs).toBe(Math.round((3000 + 100 + 1200 + 4 + 2 + 3 + 9) / 18));
     expect(days[1]).toMatchObject({ day: '2026-11-28', systemError: 2, fallback: 2, answerRate: 0 });
+  });
+
+  it('buckets empty-corpus into answerNull and haravan-error into systemError with Vietnamese labels', () => {
+    const days = pivotAnswerStats([
+      row('2026-11-30', 'empty-corpus', 3, 0, 15),
+      row('2026-11-30', 'haravan-error', 2, 0, 90),
+    ]);
+    expect(days[0]).toMatchObject({
+      day: '2026-11-30',
+      answerNull: 3,
+      systemError: 2,
+      fallback: 5,
+      shopperTotal: 5,
+      answerRate: 0,
+    });
+    expect(OUTCOME_LABELS['empty-corpus']).toBeTruthy();
+    expect(OUTCOME_LABELS['haravan-error']).toBeTruthy();
   });
 
   it('returns a null rate when no valid shopper request reached the answer path and tolerates malformed numeric fields', () => {

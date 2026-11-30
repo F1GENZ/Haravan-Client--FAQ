@@ -84,20 +84,20 @@ const BUILD_TIME = formatBuildTime(import.meta.env.VITE_BUILD_TIME);
 
 const planOf = (trial) => {
   if (!trial || trial.status === 'unknown' || trial.status === 'not_found') return null;
-  if (trial.is_unlimited || trial.status === 'active') {
-    return {
-      label: 'Đã kích hoạt',
-      status: 'Hoạt động',
-      statusColor: '#52c41a',
-      tag: { color: '#f6ffed', borderColor: '#b7eb8f', background: 'rgba(82, 196, 26, 0.16)' },
-    };
-  }
   if (trial.can_write === false) {
     return {
       label: 'Hết hạn dùng thử',
       status: 'Hết hạn dùng thử',
       statusColor: '#ff4d4f',
       tag: { color: '#fff1f0', borderColor: 'rgba(255, 120, 117, 0.62)', background: 'rgba(255, 77, 79, 0.16)' },
+    };
+  }
+  if (trial.is_unlimited || trial.status === 'active') {
+    return {
+      label: 'Đã kích hoạt',
+      status: 'Hoạt động',
+      statusColor: '#52c41a',
+      tag: { color: '#f6ffed', borderColor: '#b7eb8f', background: 'rgba(82, 196, 26, 0.16)' },
     };
   }
   return {
@@ -108,8 +108,14 @@ const planOf = (trial) => {
   };
 };
 
-const selectedKeyFor = (pathname) =>
-  MENU_ITEMS.filter((item) => item.key !== '/').find((item) => pathname.startsWith(item.key))?.key ?? '/';
+const selectedKeyFor = (pathname) => {
+  if (pathname === '/') return '/';
+  return (
+    MENU_ITEMS.filter((item) => item.key !== '/').find(
+      (item) => pathname === item.key || pathname.startsWith(`${item.key}/`)
+    )?.key ?? ''
+  );
+};
 
 const InfoRow = ({ icon, label, value, valueColor = '#fff' }) => (
   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
@@ -199,6 +205,8 @@ const MainLayout = ({ children }) => {
         width={SIDER_WIDTH}
         theme='dark'
         className='f1g-admin-sider'
+        aria-hidden={isMobile && !mobileOpen}
+        inert={isMobile && !mobileOpen ? '' : undefined}
         style={{
           position: 'fixed',
           left: isMobile ? (mobileOpen ? 0 : -SIDER_WIDTH) : 0,
@@ -207,7 +215,8 @@ const MainLayout = ({ children }) => {
           zIndex: 100,
           background: SIDEBAR_BG,
           borderRight: `1px solid ${SIDEBAR_BORDER}`,
-          transition: 'left 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
+          visibility: isMobile && !mobileOpen ? 'hidden' : 'visible',
+          transition: 'left 0.25s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.25s linear',
           boxShadow: isMobile && mobileOpen ? '4px 0 16px rgba(0, 0, 0, 0.2)' : 'none',
         }}
       >
@@ -256,7 +265,7 @@ const MainLayout = ({ children }) => {
               theme='dark'
               className='f1g-admin-menu'
               mode='inline'
-              selectedKeys={[selectedKeyFor(location.pathname)]}
+              selectedKeys={selectedKeyFor(location.pathname) ? [selectedKeyFor(location.pathname)] : []}
               items={MENU_ITEMS}
               onClick={({ key }) => {
                 setMobileOpen(false);
@@ -345,8 +354,11 @@ const MainLayout = ({ children }) => {
             ) : null}
 
             <div style={{ marginTop: 10, paddingTop: 8, borderTop: `1px dashed ${SIDEBAR_BORDER}` }}>
-              <Text style={{ display: 'block', fontSize: 11, lineHeight: 1.5, color: 'rgba(255, 255, 255, 0.55)' }}>
-                {BUILD_TIME ? `Build lúc ${BUILD_TIME}` : `©${new Date().getFullYear()} F1GENZ`}
+              <Text
+                title={BUILD_TIME ? `Build lúc ${BUILD_TIME}` : undefined}
+                style={{ display: 'block', fontSize: 11, lineHeight: 1.5, color: 'rgba(255, 255, 255, 0.55)' }}
+              >
+                {`©${new Date().getFullYear()} F1GENZ`}
               </Text>
             </div>
           </div>

@@ -3,6 +3,7 @@ import {
   hasAnswerText,
   ownerFaqPath,
   ownerLabel,
+  safePageUrl,
   timeAgo,
 } from "../questions.js";
 
@@ -39,6 +40,8 @@ describe("timeAgo", () => {
       new Date(now - 10 * DAY).toLocaleDateString("vi-VN")
     );
     expect(timeAgo(undefined, now)).toBe("");
+    expect(timeAgo(null, now)).toBe("");
+    expect(timeAgo("", now)).toBe("");
   });
 });
 
@@ -62,9 +65,22 @@ describe("ownerFaqPath", () => {
     );
   });
 
-  it("returns null for shop-owned or incomplete questions", () => {
+  it("returns null for shop-owned, unsupported or incomplete questions", () => {
     expect(ownerFaqPath({ owner_type: "shop", owner_id: "0" })).toBeNull();
+    expect(ownerFaqPath({ owner_type: "articles", owner_id: "123" })).toBeNull();
+    expect(ownerFaqPath({ owner_type: "weird", owner_id: "123" })).toBeNull();
     expect(ownerFaqPath({ owner_type: "products", owner_id: "" })).toBeNull();
     expect(ownerFaqPath({ owner_type: "products", owner_id: "0" })).toBeNull();
+  });
+});
+
+describe("safePageUrl", () => {
+  it("allows http and https urls only", () => {
+    expect(safePageUrl("https://shop.example/products/a")).toBe("https://shop.example/products/a");
+    expect(safePageUrl("http://shop.example/pages/faq")).toBe("http://shop.example/pages/faq");
+    expect(safePageUrl("javascript:alert(1)")).toBeNull();
+    expect(safePageUrl("data:text/html,<script>1</script>")).toBeNull();
+    expect(safePageUrl("not a url")).toBeNull();
+    expect(safePageUrl("")).toBeNull();
   });
 });

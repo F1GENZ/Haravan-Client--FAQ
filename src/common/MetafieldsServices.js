@@ -23,7 +23,15 @@ function faqQueryKey(type, objectid) {
 }
 
 function ownerOf(values) {
-  return { type: values?.type, objectid: String(values?.objectid ?? "0") };
+  return { type: values?.type, objectid: String(values?.objectid || "0") };
+}
+
+export async function compactFaqs({ type, objectid }) {
+  const response = await httpClient.post("/api/metafields/compact", {
+    type,
+    objectid: String(objectid || "0"),
+  });
+  return toResult(response).data;
 }
 
 function withCreatedEntry(current, entry) {
@@ -34,7 +42,7 @@ function withCreatedEntry(current, entry) {
 
 export async function fetchFaqs({ type, objectid }) {
   const response = await httpClient.get("/api/metafields", {
-    params: { type, objectid },
+    params: { type, objectid: String(objectid || "0") },
   });
   const result = toResult(response);
   return Array.isArray(result.data) ? result.data : [];
@@ -50,9 +58,14 @@ export async function updateFaq(values) {
   return toResult(response).data;
 }
 
-export async function deleteFaq({ type, objectid, metafieldid }) {
+export async function deleteFaq({ type, objectid, metafieldid, compact }) {
   const response = await httpClient.delete("/api/metafields", {
-    params: { type, objectid, metafieldid },
+    params: {
+      type,
+      objectid: String(objectid || "0"),
+      metafieldid,
+      ...(compact === false ? { compact: 0 } : {}),
+    },
   });
   return toResult(response).data;
 }
@@ -60,7 +73,7 @@ export async function deleteFaq({ type, objectid, metafieldid }) {
 export async function reorderFaqs({ type, objectid, order }) {
   const response = await httpClient.put("/api/metafields/reorder", {
     type,
-    objectid,
+    objectid: String(objectid || "0"),
     order,
   });
   return toResult(response).data;
@@ -73,7 +86,7 @@ export function registerCreatedFaq(queryClient, values, metafield) {
   if (!entry?.id) return;
   addPendingFaq(pendingFaqs, owner, entry);
   queryClient.setQueryData(faqQueryKey(owner.type, owner.objectid), (current) =>
-    withCreatedEntry(current, { ...entry, pending: true })
+    Array.isArray(current) ? withCreatedEntry(current, { ...entry, pending: true }) : current
   );
 }
 

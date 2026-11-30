@@ -5,6 +5,8 @@ const OWNER_LABELS = {
   shop: "Shop",
 };
 
+const RESOURCE_OWNER_TYPES = new Set(["products", "collections", "pages"]);
+
 export const QUESTION_STATES = ["pending", "answered", "dismissed"];
 
 export function ownerLabel(question) {
@@ -15,6 +17,7 @@ export function ownerLabel(question) {
 }
 
 export function timeAgo(value, now = Date.now()) {
+  if (value === null || value === undefined || value === "") return "";
   const ts = Number(value);
   if (!Number.isFinite(ts)) return "";
   const diff = Math.max(0, now - ts);
@@ -37,10 +40,22 @@ export function hasAnswerText(html) {
   return text.length > 0;
 }
 
+/** Allow only http/https storefront URLs before rendering them as clickable links. */
+export function safePageUrl(value) {
+  const raw = String(value ?? "").trim();
+  if (!raw) return null;
+  try {
+    const parsed = new URL(raw);
+    return parsed.protocol === "http:" || parsed.protocol === "https:" ? parsed.href : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Deep link from a question to the FAQ list of its owner resource. */
 export function ownerFaqPath(question) {
   const type = question?.owner_type;
   const id = String(question?.owner_id ?? "").trim();
-  if (!type || type === "shop" || !id || id === "0") return null;
+  if (!RESOURCE_OWNER_TYPES.has(type) || !id || id === "0") return null;
   return `/${type}?id=${encodeURIComponent(id)}`;
 }

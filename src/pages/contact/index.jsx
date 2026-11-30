@@ -60,8 +60,8 @@ const ContactItem = ({ icon, label, value, href, tag }) => (
       </Text>
       <a
         href={href}
-        target='_blank'
-        rel='noopener noreferrer'
+        target={/^https?:/i.test(href) ? '_blank' : undefined}
+        rel={/^https?:/i.test(href) ? 'noopener noreferrer' : undefined}
         style={{ display: 'block', fontSize: 14, fontWeight: 600, lineHeight: 1.5 }}
       >
         {value}

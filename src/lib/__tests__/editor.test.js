@@ -50,5 +50,8 @@ describe('isCompactViewport', () => {
 
   it('is not compact without a measurement', () => {
     expect(isCompactViewport(undefined, undefined)).toBe(false);
+    expect(isCompactViewport(null, 1080)).toBe(false);
+    expect(isCompactViewport('', 1080)).toBe(false);
+    expect(isCompactViewport(1440, null)).toBe(false);
   });
 });

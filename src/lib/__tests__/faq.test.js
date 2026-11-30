@@ -221,6 +221,28 @@ describe('buildDuplicatePayload', () => {
       position: 9,
     });
   });
+
+  it('caps the duplicated question at 500 characters including suffix', () => {
+    const longQuestion = 'A'.repeat(500);
+    const entry = toFaqEntry({
+      id: 8,
+      key: 'faq_long',
+      value: JSON.stringify({
+        question: longQuestion,
+        answer: '<p>OK</p>',
+        categories: '',
+        position: 1,
+      }),
+    });
+
+    const payload = buildDuplicatePayload({ ...entry, type: 'shop', objectid: '0' }, 2, 'faq_long_2');
+    expect(payload.question.length).toBeLessThanOrEqual(500);
+    expect(payload.question.endsWith(' (bản sao)')).toBe(true);
+  });
+
+  it('skips explicit reserved positions in bulkCreatePositions', () => {
+    expect(bulkCreatePositions([{ position: 2 }], 3, [3, 5])).toEqual([4, 6, 7]);
+  });
 });
 
 describe('toFaqEntries', () => {

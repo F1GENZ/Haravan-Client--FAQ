@@ -8,10 +8,12 @@ export const COMPACT_VIEWPORT_MAX_HEIGHT = 599;
 /** Phones use the full-screen dialog; so does a short landscape viewport, where the
  * desktop body cap would leave less room than the editor itself needs. */
 export function isCompactViewport(width, height) {
-  const w = Number(width);
-  const h = Number(height);
-  return (Number.isFinite(w) && w <= COMPACT_VIEWPORT_MAX_WIDTH) ||
-    (Number.isFinite(h) && h <= COMPACT_VIEWPORT_MAX_HEIGHT);
+  const hasWidth = width !== null && width !== undefined && width !== "";
+  const hasHeight = height !== null && height !== undefined && height !== "";
+  const w = hasWidth ? Number(width) : Number.NaN;
+  const h = hasHeight ? Number(height) : Number.NaN;
+  return (Number.isFinite(w) && w > 0 && w <= COMPACT_VIEWPORT_MAX_WIDTH) ||
+    (Number.isFinite(h) && h > 0 && h <= COMPACT_VIEWPORT_MAX_HEIGHT);
 }
 
 /**
