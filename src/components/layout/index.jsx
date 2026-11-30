@@ -220,7 +220,7 @@ const MainLayout = ({ children }) => {
           borderRight: `1px solid ${SIDEBAR_BORDER}`,
           transform: isMobile && !mobileOpen ? 'translateX(-100%)' : 'translateX(0)',
           visibility: isMobile && !mobileOpen ? 'hidden' : 'visible',
-          transition: 'transform 0.22s cubic-bezier(0.32, 0.72, 0, 1), visibility 0.22s linear',
+          transition: 'transform var(--duration-ui) var(--ease-drawer), visibility var(--duration-ui) linear',
           boxShadow: isMobile && mobileOpen ? '4px 0 16px rgba(15, 23, 42, 0.12)' : 'none',
         }}
       >
@@ -231,7 +231,12 @@ const MainLayout = ({ children }) => {
               tabIndex={0}
               aria-label='Trang chủ F1GENZ FAQ'
               onClick={goHome}
-              onKeyDown={(event) => event.key === 'Enter' && goHome()}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault();
+                  goHome();
+                }
+              }}
               style={{
                 padding: '16px',
                 borderBottom: `1px solid ${SIDEBAR_BORDER}`,

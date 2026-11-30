@@ -9,6 +9,7 @@ import {
   Dropdown,
   Empty,
   Flex,
+  Grid,
   Input,
   Popconfirm,
   Progress,
@@ -72,7 +73,6 @@ import {
   useBulkLocked,
 } from '../../lib/bulkLock';
 import { hasPendingFaq } from '../../lib/pendingFaqs';
-import { useCompactViewport } from '../../lib/useCompactViewport';
 import PageHeader from '../../components/page-header';
 import LoginRequired from '../../components/login-required';
 import ResourceSearch from '../../components/resource-search';
@@ -132,7 +132,8 @@ const Metafields = () => {
   const deleteFaqMutation = useDeleteFaq();
   const reorderFaqMutation = useReorderFaqs();
   const canWrite = useCanWrite();
-  const compact = useCompactViewport();
+  const screens = Grid.useBreakpoint();
+  const isNarrow = screens.md === false;
   const queryClient = useQueryClient();
 
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -447,7 +448,7 @@ const Metafields = () => {
               </>
             ) : (
               <>
-                {compact ? (
+                {isNarrow ? (
                   <Dropdown
                     menu={{
                       items: [
@@ -653,7 +654,7 @@ const Metafields = () => {
               <Alert
                 type={bulk.result.type}
                 showIcon
-                closable
+                closable={{ 'aria-label': 'Đóng thông báo' }}
                 message={bulk.result.summary}
                 onClose={() => setBulk(EMPTY_BULK)}
               />

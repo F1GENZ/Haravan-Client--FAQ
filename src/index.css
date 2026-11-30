@@ -257,9 +257,9 @@ body {
   box-shadow: none !important;
 }
 
-.f1g-admin-layout .ant-input,
-.f1g-admin-layout .ant-select-selector {
-  border-color: var(--color-border-strong) !important;
+.f1g-admin-layout .ant-input:not(.ant-input-status-error):not(.ant-input-status-warning),
+.f1g-admin-layout .ant-select:not(.ant-select-status-error):not(.ant-select-status-warning) .ant-select-selector {
+  border-color: var(--color-border-strong);
 }
 
 .f1g-admin-layout .ant-input-affix-wrapper .ant-input {

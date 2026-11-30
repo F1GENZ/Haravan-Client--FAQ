@@ -1,10 +1,9 @@
 import { useMemo } from 'react';
-import { Alert, Card, Col, Empty, Flex, Row, Spin, Statistic, Table, Tag, Typography } from 'antd';
+import { Alert, Card, Col, Empty, Flex, Grid, Row, Spin, Statistic, Table, Tag, Typography } from 'antd';
 import { toResultError } from '../../common/apiResult';
 import { useAiAnswerStats } from '../../common/AiServices';
 import { formatDay, OUTCOME_LABELS, pivotAnswerStats, sumPeriod } from '../../lib/aiStats';
 import { hasCredentials } from '../../lib/session';
-import { useCompactViewport } from '../../lib/useCompactViewport';
 import PageHeader from '../../components/page-header';
 import LoginRequired from '../../components/login-required';
 
@@ -45,7 +44,8 @@ const noiseSummary = (row) => {
 
 const AiStatsPage = () => {
   const { data, isLoading, error } = useAiAnswerStats();
-  const compact = useCompactViewport();
+  const screens = Grid.useBreakpoint();
+  const isNarrow = screens.md === false;
   const days = useMemo(() => pivotAnswerStats(data ?? []), [data]);
   const totals = useMemo(() => sumPeriod(days), [days]);
 
@@ -173,8 +173,8 @@ const AiStatsPage = () => {
             />
           ) : null}
 
-          <Card title='Theo ngày' styles={{ body: { padding: compact ? 16 : 20 } }}>
-            {compact ? (
+          <Card title='Theo ngày' styles={{ body: { padding: isNarrow ? 16 : 20 } }}>
+            {isNarrow ? (
               <Flex vertical gap={12}>
                 {days.map((row) => (
                   <div
@@ -214,6 +214,7 @@ const AiStatsPage = () => {
                 dataSource={days}
                 pagination={false}
                 bordered={false}
+                scroll={{ x: 'max-content' }}
                 size='middle'
               />
             )}

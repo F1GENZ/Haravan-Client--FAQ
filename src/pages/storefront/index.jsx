@@ -533,7 +533,7 @@ const Storefront = () => {
               <Alert
                 type={feedback.type}
                 showIcon
-                closable
+                closable={{ 'aria-label': 'Đóng thông báo' }}
                 message={feedback.summary}
                 onClose={() => setFeedback(null)}
                 description={
