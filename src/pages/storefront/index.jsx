@@ -4,12 +4,14 @@ import {
   Button,
   Card,
   Checkbox,
+  Col,
   Descriptions,
   Empty,
   Flex,
   Grid,
   Input,
   Popconfirm,
+  Row,
   Select,
   Space,
   Spin,
@@ -376,31 +378,32 @@ const Storefront = () => {
   return (
     <>
       {header}
-      <Space direction='vertical' size={16} className='w-full'>
-        <Card size='small'>
-          <Flex align='center' gap={12} wrap='wrap'>
-            <Text strong>Theme:</Text>
-            <Select
-              style={{ minWidth: 280, flex: '0 1 420px' }}
-              placeholder={themesQuery.isLoading ? 'Đang tải danh sách theme…' : 'Chọn theme'}
-              loading={themesQuery.isLoading}
-              value={themeId}
-              options={themeOptions}
-              onChange={handleThemeChange}
-              showSearch
-              optionFilterProp='label'
-            />
-            {themeId !== undefined && themesQuery.data?.themes?.find((item) => item.id === themeId)?.role !== 'main' ? (
-              <Alert
-                type='warning'
-                showIcon
-                style={{ padding: '4px 12px' }}
-                message='Theme này chưa xuất bản — phù hợp để test trước khi áp dụng cho theme chính.'
-              />
-            ) : null}
-          </Flex>
-        </Card>
-        <Card title={cardTitle(<GlobalOutlined style={{ color: '#1677ff' }} />, 'Trạng thái snippet')}>
+      <Row gutter={[16, 16]} align='top'>
+        <Col xs={24} xl={9}>
+          <Space direction='vertical' size={16} className='w-full'>
+            <Card size='small'>
+              <Flex vertical gap={10}>
+                <Text strong>Theme đang thao tác</Text>
+                <Select
+                  style={{ width: '100%' }}
+                  placeholder={themesQuery.isLoading ? 'Đang tải danh sách theme…' : 'Chọn theme'}
+                  loading={themesQuery.isLoading}
+                  value={themeId}
+                  options={themeOptions}
+                  onChange={handleThemeChange}
+                  showSearch
+                  optionFilterProp='label'
+                />
+                {themeId !== undefined && themesQuery.data?.themes?.find((item) => item.id === themeId)?.role !== 'main' ? (
+                  <Alert
+                    type='warning'
+                    showIcon
+                    message='Theme này chưa xuất bản — phù hợp để test trước khi áp dụng cho theme chính.'
+                  />
+                ) : null}
+              </Flex>
+            </Card>
+            <Card title={cardTitle(<GlobalOutlined style={{ color: '#0958d9' }} />, 'Trạng thái snippet')}>
           {isSnippetLoading ? (
             <Spin />
           ) : isSnippetError ? (
@@ -448,23 +451,27 @@ const Storefront = () => {
                 </Button>
               </div>
 
-              {!canWrite && (
-                <Alert
-                  type='warning'
-                  showIcon
-                  message='Bạn cần kích hoạt ứng dụng để cài snippet vào theme.'
-                />
-              )}
-            </Flex>
-          )}
-        </Card>
+            {!canWrite && (
+              <Alert
+                type='warning'
+                showIcon
+                message='Bạn cần kích hoạt ứng dụng để cài snippet vào theme.'
+              />
+            )}
+          </Flex>
+        )}
+      </Card>
+          </Space>
+        </Col>
 
-        <Card
-          title={cardTitle(
-            <ThunderboltOutlined style={{ color: '#13c2c2' }} />,
-            'Chèn tự động vào template'
-          )}
-        >
+        <Col xs={24} xl={15}>
+          <Space direction='vertical' size={16} className='w-full'>
+      <Card
+        title={cardTitle(
+          <ThunderboltOutlined style={{ color: '#08979c' }} />,
+          'Chèn tự động vào template'
+        )}
+      >
           <Flex vertical gap={16}>
             <Paragraph style={{ margin: 0 }}>
               Ứng dụng ghi khối FAQ vào cuối template bạn chọn trong theme đang chọn.
@@ -595,7 +602,7 @@ const Storefront = () => {
                   align='center'
                   justify='space-between'
                   gap={12}
-                  className='mt-1 bg-gray-50 border border-gray-200 rounded px-3 py-2'
+                  className='mt-1 bg-slate-50 rounded-lg px-3 py-2'
                 >
                   <Text code className='break-all'>
                     {item.code}
@@ -622,7 +629,9 @@ const Storefront = () => {
             message='Snippet hiển thị danh sách FAQ gọn nhẹ bằng thẻ <details>, kèm ô tìm kiếm, form đặt câu hỏi có AI tự trả lời và tự sinh JSON-LD FAQPage.'
           />
         </Card>
-      </Space>
+          </Space>
+        </Col>
+      </Row>
     </>
   );
 };

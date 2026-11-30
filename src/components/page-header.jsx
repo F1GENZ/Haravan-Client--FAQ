@@ -5,9 +5,9 @@ import { Link } from 'react-router-dom';
 const { Title, Text } = Typography;
 
 const PageHeader = ({ title, subtitle, crumbs = [], extra }) => (
-  <div style={{ marginBottom: 18 }}>
+  <div style={{ marginBottom: 20 }}>
     <Breadcrumb
-      style={{ marginBottom: 12 }}
+      style={{ marginBottom: 10 }}
       items={[
         { title: <Link to='/' aria-label='Câu hỏi của shop'><HomeOutlined /></Link> },
         ...crumbs.map((crumb) => ({ title: crumb })),
@@ -15,11 +15,11 @@ const PageHeader = ({ title, subtitle, crumbs = [], extra }) => (
     />
     <Flex align='flex-start' justify='space-between' gap={16} wrap='wrap'>
       <div style={{ minWidth: 0, flex: '1 1 320px' }}>
-        <Title level={4} style={{ margin: 0 }}>
+        <Title level={1} style={{ margin: 0, fontSize: 24, lineHeight: 1.3, fontWeight: 700, letterSpacing: '-0.015em' }}>
           {title}
         </Title>
         {subtitle ? (
-          <Text type='secondary' style={{ fontSize: 13 }}>
+          <Text type='secondary' className='f1g-prose' style={{ display: 'block', marginTop: 4, fontSize: 14, lineHeight: 1.55 }}>
             {subtitle}
           </Text>
         ) : null}

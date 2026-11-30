@@ -6,6 +6,7 @@ import {
   Card,
   Checkbox,
   Collapse,
+  Dropdown,
   Empty,
   Flex,
   Input,
@@ -25,6 +26,7 @@ import {
   DeleteOutlined,
   EditOutlined,
   FolderOutlined,
+  MoreOutlined,
   OrderedListOutlined,
   PlusOutlined,
   SearchOutlined,
@@ -70,6 +72,7 @@ import {
   useBulkLocked,
 } from '../../lib/bulkLock';
 import { hasPendingFaq } from '../../lib/pendingFaqs';
+import { useCompactViewport } from '../../lib/useCompactViewport';
 import PageHeader from '../../components/page-header';
 import LoginRequired from '../../components/login-required';
 import ResourceSearch from '../../components/resource-search';
@@ -95,10 +98,10 @@ const SCOPE_SUBTITLES = {
 };
 
 const ITEM_STYLE = {
-  background: '#fafbfc',
-  border: '1px solid #f0f0f0',
-  borderRadius: 10,
-  padding: '10px 16px',
+  background: 'transparent',
+  borderBottom: '1px solid #eef2f6',
+  borderRadius: 0,
+  padding: '14px 0',
 };
 
 const EMPTY_BULK = {
@@ -129,6 +132,7 @@ const Metafields = () => {
   const deleteFaqMutation = useDeleteFaq();
   const reorderFaqMutation = useReorderFaqs();
   const canWrite = useCanWrite();
+  const compact = useCompactViewport();
   const queryClient = useQueryClient();
 
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -443,23 +447,60 @@ const Metafields = () => {
               </>
             ) : (
               <>
-                <Button
-                  icon={<OrderedListOutlined />}
-                  onClick={openSortMode}
-                  disabled={!canWrite || entries.length < 2 || hasPending || busy}
-                >
-                  Sắp xếp
-                </Button>
-                <Button icon={<DownloadOutlined />} onClick={handleExport} disabled={entries.length === 0}>
-                  Xuất CSV
-                </Button>
-                <Button
-                  icon={<UploadOutlined />}
-                  onClick={() => setIsCsvOpen(true)}
-                  disabled={!canWrite || busy}
-                >
-                  Nhập CSV
-                </Button>
+                {compact ? (
+                  <Dropdown
+                    menu={{
+                      items: [
+                        {
+                          key: 'sort',
+                          icon: <OrderedListOutlined />,
+                          label: 'Sắp xếp',
+                          disabled: !canWrite || entries.length < 2 || hasPending || busy,
+                          onClick: openSortMode,
+                        },
+                        {
+                          key: 'export',
+                          icon: <DownloadOutlined />,
+                          label: 'Xuất CSV',
+                          disabled: entries.length === 0,
+                          onClick: handleExport,
+                        },
+                        {
+                          key: 'import',
+                          icon: <UploadOutlined />,
+                          label: 'Nhập CSV',
+                          disabled: !canWrite || busy,
+                          onClick: () => setIsCsvOpen(true),
+                        },
+                      ],
+                    }}
+                    trigger={['click']}
+                  >
+                    <Button icon={<MoreOutlined />} aria-label='Thao tác khác'>
+                      Khác
+                    </Button>
+                  </Dropdown>
+                ) : (
+                  <>
+                    <Button
+                      icon={<OrderedListOutlined />}
+                      onClick={openSortMode}
+                      disabled={!canWrite || entries.length < 2 || hasPending || busy}
+                    >
+                      Sắp xếp
+                    </Button>
+                    <Button icon={<DownloadOutlined />} onClick={handleExport} disabled={entries.length === 0}>
+                      Xuất CSV
+                    </Button>
+                    <Button
+                      icon={<UploadOutlined />}
+                      onClick={() => setIsCsvOpen(true)}
+                      disabled={!canWrite || busy}
+                    >
+                      Nhập CSV
+                    </Button>
+                  </>
+                )}
                 <Button
                   ref={aiButtonRef}
                   icon={<BulbOutlined />}
@@ -711,10 +752,16 @@ const Metafields = () => {
                                 {preview}
                               </Text>
                             ) : null}
-                            <Text type='secondary' style={{ display: 'block', fontSize: 12, marginTop: 2 }}>
-                              {itemCategory}
-                              {item.position ? ` · Vị trí ${item.position}` : ''}
-                            </Text>
+                            <Flex align='center' gap={8} wrap='wrap' style={{ marginTop: 4 }}>
+                              <Text type='secondary' style={{ fontSize: 12 }}>
+                                {itemCategory}
+                              </Text>
+                              {item.position ? (
+                                <Text type='secondary' className='f1g-tabular-nums' style={{ fontSize: 12 }}>
+                                  Vị trí {item.position}
+                                </Text>
+                              ) : null}
+                            </Flex>
                           </div>
                         </Flex>
                         <Flex align='center' gap={4} wrap='wrap'>

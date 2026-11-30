@@ -37,10 +37,10 @@ const TABS = [
 ];
 
 const ITEM_STYLE = {
-  background: '#fafbfc',
-  border: '1px solid #f0f0f0',
-  borderRadius: 10,
-  padding: '12px 16px',
+  background: 'transparent',
+  borderBottom: '1px solid #eef2f6',
+  borderRadius: 0,
+  padding: '14px 0',
 };
 
 const STATE_TAG = {
@@ -121,7 +121,7 @@ const QuestionsPage = () => {
           <Alert
             type='info'
             showIcon
-            closable
+            closable={{ 'aria-label': 'Đóng thông báo' }}
             style={{ marginBottom: 16 }}
             message={
               <span>
@@ -134,7 +134,7 @@ const QuestionsPage = () => {
           <Alert
             type='warning'
             showIcon
-            closable
+            closable={{ 'aria-label': 'Đóng thông báo' }}
             style={{ marginBottom: 16 }}
             message='Shop chưa có email liên hệ nên không nhận được thư nhắc khi khách đặt câu hỏi. Vào Haravan: Cấu hình cửa hàng → Thông tin chung để thêm email liên hệ.'
           />

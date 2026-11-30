@@ -15,7 +15,7 @@ import {
 import { Link } from 'react-router-dom';
 import PageHeader from '../../components/page-header';
 
-const { Paragraph, Text } = Typography;
+const { Paragraph, Text, Title } = Typography;
 
 const Section = ({ icon, color, title, children }) => (
   <Card>
@@ -31,15 +31,16 @@ const Section = ({ icon, color, title, children }) => (
           background: `${color}1a`,
           color,
           fontSize: 16,
+          flexShrink: 0,
         }}
       >
         {icon}
       </span>
-      <Text strong style={{ fontSize: 15 }}>
+      <Title level={2} style={{ margin: 0, fontSize: 17, lineHeight: 1.35, fontWeight: 600 }}>
         {title}
-      </Text>
+      </Title>
     </Flex>
-    <Flex vertical gap={12}>
+    <Flex vertical gap={12} className='f1g-prose'>
       {children}
     </Flex>
   </Card>
@@ -324,7 +325,7 @@ const UsageTab = () => (
           ['Cập nhật thường xuyên', 'Rà lại FAQ mỗi khi chính sách giao hàng, đổi trả hay bảo hành thay đổi.'],
           ['Chuẩn bị nội dung hàng loạt', 'Với danh sách dài, soạn trong bảng tính rồi nhập CSV theo đúng tiêu đề cột.'],
         ].map(([title, text]) => (
-          <div key={title} style={{ background: '#fafbfc', border: '1px solid #f0f0f0', borderRadius: 10, padding: '12px 14px' }}>
+          <div key={title} style={{ background: '#f8fafc', borderRadius: 8, padding: '12px 14px' }}>
             <Text strong style={{ display: 'block', marginBottom: 4 }}>
               {title}
             </Text>

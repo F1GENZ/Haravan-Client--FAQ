@@ -28,10 +28,11 @@ const { Text } = Typography;
 const SIDER_WIDTH = 260;
 const MOBILE_BP = 768;
 const MOBILE_BAR_HEIGHT = 48;
-const SIDEBAR_BG = '#001529';
-const SIDEBAR_BORDER = 'rgba(255, 255, 255, 0.10)';
-const CONTENT_MAX_WIDTH = 1560;
-const BRAND_GRADIENT = 'linear-gradient(135deg, #1677ff, #0958d9)';
+const SIDEBAR_BG = '#ffffff';
+const SIDEBAR_BORDER = '#e2e8f0';
+const CONTENT_MAX_WIDTH = 1440;
+const BRAND_BG = '#eff6ff';
+const BRAND_COLOR = '#0958d9';
 
 // Lives in the menu label so every layout render shares one react-query cache entry.
 const QuestionBadge = () => {
@@ -88,23 +89,23 @@ const planOf = (trial) => {
     return {
       label: 'Hết hạn dùng thử',
       status: 'Hết hạn dùng thử',
-      statusColor: '#ff4d4f',
-      tag: { color: '#fff1f0', borderColor: 'rgba(255, 120, 117, 0.62)', background: 'rgba(255, 77, 79, 0.16)' },
+      statusColor: '#cf1322',
+      tag: { color: '#cf1322', borderColor: '#ffa39e', background: '#fff1f0' },
     };
   }
   if (trial.is_unlimited || trial.status === 'active') {
     return {
       label: 'Đã kích hoạt',
       status: 'Hoạt động',
-      statusColor: '#52c41a',
-      tag: { color: '#f6ffed', borderColor: '#b7eb8f', background: 'rgba(82, 196, 26, 0.16)' },
+      statusColor: '#237804',
+      tag: { color: '#237804', borderColor: '#b7eb8f', background: '#f6ffed' },
     };
   }
   return {
     label: 'Dùng thử',
     status: trial.days_remaining > 0 ? `Còn ${trial.days_remaining} ngày` : 'Dùng thử',
-    statusColor: '#faad14',
-    tag: { color: '#e6f4ff', borderColor: 'rgba(145, 202, 255, 0.62)', background: 'rgba(22, 119, 255, 0.18)' },
+    statusColor: '#0958d9',
+    tag: { color: '#0958d9', borderColor: '#91caff', background: '#eff6ff' },
   };
 };
 
@@ -117,13 +118,15 @@ const selectedKeyFor = (pathname) => {
   );
 };
 
-const InfoRow = ({ icon, label, value, valueColor = '#fff' }) => (
+const InfoRow = ({ icon, label, value, valueColor = '#0f172a' }) => (
   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-    <Text style={{ fontSize: 11, color: 'rgba(255, 255, 255, 0.68)' }}>
+    <Text style={{ fontSize: 12, color: '#475569' }}>
       {icon}
       {label}
     </Text>
-    <Text style={{ fontSize: 11, fontWeight: 600, color: valueColor }}>{value}</Text>
+    <Text className='f1g-tabular-nums' style={{ fontSize: 12, fontWeight: 600, color: valueColor }}>
+      {value}
+    </Text>
   </div>
 );
 
@@ -160,12 +163,12 @@ const MainLayout = ({ children }) => {
   const goHome = () => navigate('/');
 
   return (
-    <Layout className='f1g-admin-layout' style={{ minHeight: '100vh', background: '#f5f7fb' }}>
+    <Layout className='f1g-admin-layout' style={{ minHeight: '100vh', background: '#f8fafc' }}>
       {isMobile && mobileOpen ? (
         <div
           aria-hidden='true'
           onClick={() => setMobileOpen(false)}
-          style={{ position: 'fixed', inset: 0, zIndex: 99, background: 'rgba(0, 0, 0, 0.45)' }}
+          style={{ position: 'fixed', inset: 0, zIndex: 99, background: 'rgba(15, 23, 42, 0.36)' }}
         />
       ) : null}
 
@@ -183,7 +186,7 @@ const MainLayout = ({ children }) => {
             display: 'flex',
             alignItems: 'center',
             padding: '0 12px',
-            gap: 10,
+            gap: 8,
           }}
         >
           <Button
@@ -192,10 +195,10 @@ const MainLayout = ({ children }) => {
             onClick={() => setMobileOpen((value) => !value)}
             aria-label={mobileOpen ? 'Đóng menu' : 'Mở menu'}
             aria-expanded={mobileOpen}
-            style={{ color: '#fff' }}
+            style={{ color: '#0f172a', minWidth: 32, minHeight: 32 }}
           />
-          <QuestionCircleOutlined style={{ fontSize: 16, color: '#60a5fa' }} />
-          <Text strong style={{ fontSize: 14, color: '#fff' }}>
+          <QuestionCircleOutlined style={{ fontSize: 16, color: BRAND_COLOR }} />
+          <Text strong style={{ fontSize: 14, color: '#0f172a' }}>
             F1GENZ FAQ
           </Text>
         </div>
@@ -203,21 +206,22 @@ const MainLayout = ({ children }) => {
 
       <Sider
         width={SIDER_WIDTH}
-        theme='dark'
+        theme='light'
         className='f1g-admin-sider'
         aria-hidden={isMobile && !mobileOpen}
         inert={isMobile && !mobileOpen ? '' : undefined}
         style={{
           position: 'fixed',
-          left: isMobile ? (mobileOpen ? 0 : -SIDER_WIDTH) : 0,
+          left: 0,
           top: isMobile ? MOBILE_BAR_HEIGHT : 0,
           bottom: 0,
           zIndex: 100,
           background: SIDEBAR_BG,
           borderRight: `1px solid ${SIDEBAR_BORDER}`,
+          transform: isMobile && !mobileOpen ? 'translateX(-100%)' : 'translateX(0)',
           visibility: isMobile && !mobileOpen ? 'hidden' : 'visible',
-          transition: 'left 0.25s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.25s linear',
-          boxShadow: isMobile && mobileOpen ? '4px 0 16px rgba(0, 0, 0, 0.2)' : 'none',
+          transition: 'transform 0.22s cubic-bezier(0.32, 0.72, 0, 1), visibility 0.22s linear',
+          boxShadow: isMobile && mobileOpen ? '4px 0 16px rgba(15, 23, 42, 0.12)' : 'none',
         }}
       >
         <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
@@ -229,40 +233,41 @@ const MainLayout = ({ children }) => {
               onClick={goHome}
               onKeyDown={(event) => event.key === 'Enter' && goHome()}
               style={{
-                padding: '16px 14px',
+                padding: '16px',
                 borderBottom: `1px solid ${SIDEBAR_BORDER}`,
                 display: 'flex',
                 alignItems: 'center',
-                gap: 10,
+                gap: 12,
                 cursor: 'pointer',
               }}
             >
               <div
                 style={{
-                  width: 28,
-                  height: 28,
-                  borderRadius: 6,
-                  background: BRAND_GRADIENT,
+                  width: 32,
+                  height: 32,
+                  borderRadius: 8,
+                  background: BRAND_BG,
+                  border: '1px solid #bfdbfe',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   flexShrink: 0,
                 }}
               >
-                <QuestionCircleOutlined style={{ fontSize: 16, color: '#fff' }} />
+                <QuestionCircleOutlined style={{ fontSize: 16, color: BRAND_COLOR }} />
               </div>
               <div>
-                <Text strong style={{ fontSize: 15, color: '#fff', display: 'block', lineHeight: 1.2 }}>
+                <Text strong style={{ fontSize: 15, color: '#0f172a', display: 'block', lineHeight: 1.2 }}>
                   F1GENZ FAQ
                 </Text>
-                <Text style={{ fontSize: 11, color: 'rgba(255, 255, 255, 0.65)' }}>Câu hỏi thường gặp</Text>
+                <Text style={{ fontSize: 12, color: '#475569' }}>Câu hỏi thường gặp</Text>
               </div>
             </div>
           ) : null}
 
           <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
             <Menu
-              theme='dark'
+              theme='light'
               className='f1g-admin-menu'
               mode='inline'
               selectedKeys={selectedKeyFor(location.pathname) ? [selectedKeyFor(location.pathname)] : []}
@@ -276,20 +281,21 @@ const MainLayout = ({ children }) => {
           </div>
 
           <div style={{ padding: 12, borderTop: `1px solid ${SIDEBAR_BORDER}` }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
               <div
                 style={{
                   width: 32,
                   height: 32,
                   borderRadius: 8,
-                  background: BRAND_GRADIENT,
+                  background: BRAND_BG,
+                  border: '1px solid #bfdbfe',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   flexShrink: 0,
                 }}
               >
-                <ShopOutlined style={{ color: '#fff', fontSize: 14 }} />
+                <ShopOutlined style={{ color: BRAND_COLOR, fontSize: 14 }} />
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
                 {shopDomain ? (
@@ -300,10 +306,10 @@ const MainLayout = ({ children }) => {
                     title={shopDomain}
                     style={{
                       display: 'block',
-                      fontSize: 12,
+                      fontSize: 13,
                       fontWeight: 600,
-                      lineHeight: 1.3,
-                      color: '#fff',
+                      lineHeight: 1.35,
+                      color: '#0f172a',
                       overflow: 'hidden',
                       textOverflow: 'ellipsis',
                       whiteSpace: 'nowrap',
@@ -312,18 +318,18 @@ const MainLayout = ({ children }) => {
                     {shopDomain}
                   </a>
                 ) : (
-                  <Text style={{ display: 'block', fontSize: 12, fontWeight: 600, lineHeight: 1.3, color: '#fff' }}>
+                  <Text style={{ display: 'block', fontSize: 13, fontWeight: 600, lineHeight: 1.35, color: '#0f172a' }}>
                     {shopLabel}
                   </Text>
                 )}
                 {plan ? (
                   <Tag
                     style={{
-                      fontSize: 10,
-                      lineHeight: '18px',
-                      padding: '0 7px',
-                      margin: '3px 0 0',
-                      borderRadius: 5,
+                      fontSize: 12,
+                      lineHeight: '20px',
+                      padding: '0 8px',
+                      margin: '4px 0 0',
+                      borderRadius: 6,
                       fontWeight: 600,
                       ...plan.tag,
                     }}
@@ -337,10 +343,10 @@ const MainLayout = ({ children }) => {
             {plan ? (
               <div
                 style={{
-                  background: 'rgba(255, 255, 255, 0.06)',
+                  background: '#f8fafc',
                   border: `1px solid ${SIDEBAR_BORDER}`,
                   borderRadius: 8,
-                  padding: '8px 10px',
+                  padding: '8px 12px',
                   display: 'flex',
                   flexDirection: 'column',
                   gap: 4,
@@ -356,7 +362,7 @@ const MainLayout = ({ children }) => {
             <div style={{ marginTop: 10, paddingTop: 8, borderTop: `1px dashed ${SIDEBAR_BORDER}` }}>
               <Text
                 title={BUILD_TIME ? `Build lúc ${BUILD_TIME}` : undefined}
-                style={{ display: 'block', fontSize: 11, lineHeight: 1.5, color: 'rgba(255, 255, 255, 0.55)' }}
+                style={{ display: 'block', fontSize: 12, lineHeight: 1.5, color: '#475569' }}
               >
                 {`©${new Date().getFullYear()} F1GENZ`}
               </Text>
@@ -369,8 +375,7 @@ const MainLayout = ({ children }) => {
         style={{
           marginLeft: isMobile ? 0 : SIDER_WIDTH,
           paddingTop: isMobile ? MOBILE_BAR_HEIGHT : 0,
-          background: '#f5f7fb',
-          transition: 'margin-left 0.25s',
+          background: '#f8fafc',
         }}
       >
         <Content style={{ padding: isMobile ? 14 : 24, minWidth: 0 }}>

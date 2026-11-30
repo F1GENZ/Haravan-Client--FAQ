@@ -46,7 +46,7 @@ const AnswerModal = ({ open, question, onClose }) => {
             timeAgo(question.created_at),
           ]
             .filter(Boolean)
-            .join(' · ')
+            .join(' — ')
         : '',
     [question]
   );

@@ -1,7 +1,7 @@
 export const APP_ANTD_THEME = {
   token: {
-    colorPrimary: "#1677ff",
-    colorInfo: "#1677ff",
+    colorPrimary: "#0958d9",
+    colorInfo: "#0958d9",
     // Link and preset-tag text sit on near-white surfaces, where antd's default
     // blue-6 / gold-7 / green-7 / orange-7 land between 2.2:1 and 4.1:1 — below
     // the 4.5:1 AA floor. Blue-7 and the 8/9 palette steps clear it.
@@ -13,19 +13,21 @@ export const APP_ANTD_THEME = {
     orange7: "#ad4e00",
     colorText: "#0f172a",
     colorTextSecondary: "#475569",
-    colorTextTertiary: "#64748b",
+    colorTextTertiary: "#475569",
     // antd defaults land below AA on our near-white surfaces: red-5 danger text is
     // 3.15:1 on #fafbfc and #bfbfbf placeholders are 1.8:1 on white. Red-7 clears 5.3:1
     // and slate-500 placeholders clear 4.7:1 while staying lighter than the #0f172a copy.
     colorError: "#cf1322",
     colorTextPlaceholder: "#64748b",
-    colorBorder: "#d9e1ec",
-    colorBorderSecondary: "#e5eaf2",
-    colorBgLayout: "#f5f7fb",
+    colorBorder: "#e2e8f0",
+    colorBorderSecondary: "#eef2f6",
+    colorBgLayout: "#f8fafc",
     colorBgContainer: "#ffffff",
+    colorTextDisabled: "#64748b",
+    colorBgContainerDisabled: "#f1f5f9",
     borderRadius: 8,
     controlHeight: 36,
-    fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+    fontFamily: '"Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
   },
   components: {
     // White labels on the primary fill need blue-7 (5.9:1); blue-6 gives 4.1:1.
@@ -39,11 +41,21 @@ export const APP_ANTD_THEME = {
       primaryColor: "#ffffff",
     },
     Menu: {
-      darkItemSelectedBg: "#0958d9",
+      itemBg: "#ffffff",
+      itemColor: "#334155",
+      itemHoverBg: "#f1f5f9",
+      itemHoverColor: "#0f172a",
+      itemSelectedBg: "#eff6ff",
+      itemSelectedColor: "#0958d9",
     },
     Card: {
       borderRadiusLG: 10,
       paddingLG: 20,
+    },
+    Table: {
+      headerBg: "#ffffff",
+      headerColor: "#475569",
+      borderColor: "#e2e8f0",
     },
     Input: {
       borderRadius: 8,
@@ -54,8 +66,12 @@ export const APP_ANTD_THEME = {
       controlHeight: 36,
     },
     Tabs: {
-      titleFontSize: 14,
-      horizontalMargin: "0 0 14px 0",
+      titleFontSize: 15,
+      itemColor: "#475569",
+      itemHoverColor: "#0f172a",
+      itemSelectedColor: "#0958d9",
+      inkBarColor: "#0958d9",
+      horizontalMargin: "0 0 16px 0",
     },
   },
 };

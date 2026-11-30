@@ -31,7 +31,7 @@ function SortableRow({ entry, index }) {
     <div
       ref={setNodeRef}
       style={style}
-      className='flex items-center gap-3 bg-gray-50 border border-gray-200 rounded px-4 py-2 shadow-sm'
+      className='flex items-center gap-3 bg-slate-50 rounded-lg px-4 py-2'
     >
       <Button
         type='text'
