@@ -237,6 +237,10 @@ body {
   transition: transform 180ms var(--ease-out) !important;
 }
 
+*, *::before, *::after, :focus, :focus-visible, :focus-within {
+  outline: none;
+}
+
 .f1g-admin-layout .ant-btn:focus-visible,
 .f1g-admin-layout a:focus-visible,
 .f1g-admin-layout [role="button"]:focus-visible,
@@ -246,8 +250,7 @@ body {
 .f1g-admin-layout .ant-checkbox-input:focus-visible + .ant-checkbox-inner,
 .f1g-admin-layout .ant-tabs-tab-btn:focus-visible,
 .f1g-admin-layout .ant-menu-item:focus-visible {
-  outline: 2px solid var(--color-accent) !important;
-  outline-offset: 2px !important;
+  outline: none !important;
   box-shadow: none !important;
 }
 
